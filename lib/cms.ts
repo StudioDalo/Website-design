@@ -1,6 +1,7 @@
 import type { Article, Project, Media } from "./types";
 import { defaultSettings, type SiteSettings } from "./site-settings";
 import { instagramProfile } from "./social";
+import { isStaticExport } from "./build-mode";
 
 type RecordValue = Record<string, unknown>;
 // Unique for this build process: prevent a host's restored fetch cache from
@@ -299,7 +300,7 @@ export async function fetchCmsContent(
   );
   url.searchParams.set("query", contentQuery);
   url.searchParams.set("perspective", "published");
-  const staticExport = env.STUDIO_DALO_STATIC_EXPORT === "1";
+  const staticExport = isStaticExport(env);
   url.searchParams.set("tag", staticExport ? buildTag : "studio-dalo");
   // Next refreshes the shared published snapshot on request after five minutes.
   // The static Netlify export still consumes one snapshot per build.

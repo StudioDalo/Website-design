@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Media } from "@/components/media";
+import { isStaticExport } from "@/lib/build-mode";
 import { getContent } from "@/lib/content";
 import { publicUrl } from "@/lib/seo";
 
@@ -11,7 +12,7 @@ export async function generateStaticParams() {
   const { articles } = await getContent();
   // Static exports require one parameter even when the journal has no articles.
   // This reserved slug cannot match a CMS article and resolves to notFound().
-  if (process.env.STUDIO_DALO_STATIC_EXPORT === "1" && !articles.length) {
+  if (isStaticExport() && !articles.length) {
     return [{ slug: "_empty" }];
   }
   return articles.map(({ slug }) => ({ slug }));

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
-const staticExport = process.env.STUDIO_DALO_STATIC_EXPORT === "1";
+import { isStaticExport } from "./lib/build-mode";
+const staticExport = isStaticExport();
 const config: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1"],

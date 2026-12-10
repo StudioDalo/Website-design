@@ -23,4 +23,4 @@ run(["--prefix", "studio", "run", "typecheck"], studioEnv);
 run(["--prefix", "studio", "run", "build"], studioEnv);
 await rm("public/admin", { recursive: true, force: true });
 await cp(".next-static/admin", "public/admin", { recursive: true });
-run(["run", "build"]);
+run(["run", "build"], { ...process.env, STUDIO_DALO_STATIC_EXPORT: "0" });
