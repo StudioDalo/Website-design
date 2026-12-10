@@ -38,3 +38,11 @@ export type Project = {
   tags: string[];
   seo?: { title?: string; description?: string; image?: Media };
 };
+export type Article = {
+  slug: string;
+  title: string;
+  summary: string;
+  paragraphs: string[];
+  publishedAt: string;
+  cover?: Media;
+};

@@ -36,6 +36,7 @@ export function Footer({ demonstration = true }: { demonstration?: boolean }) {
           <span>Demonstration portfolio · Generated mood imagery</span>
         )}
         <span>{labels.footerNote}</span>
+        <Link href="/journal/">Journal</Link>
         <Link href="/privacy/">Privacy & storage</Link>
         <Link href="/brand/">Brand assets</Link>
       </div>

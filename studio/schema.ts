@@ -15,6 +15,45 @@ const section = (
   fields: ReturnType<typeof defineField>[],
   group: string,
 ) => defineField({ name, title, type: "object", fields, group });
+export const article = defineType({
+  name: "article",
+  title: "Journal article",
+  type: "document",
+  fields: [
+    defineField({ name: "title", title: "Title", type: "string", validation: (rule) => rule.required() }),
+    defineField({
+      name: "slug",
+      title: "Article URL",
+      type: "slug",
+      options: { source: "title" },
+      validation: (rule) => rule.required().custom((slug) =>
+        !slug?.current || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.current)
+          ? true
+          : "Use lowercase letters, numbers and single hyphens.",
+      ),
+    }),
+    defineField({ name: "summary", title: "Summary", type: "text", rows: 2, validation: (rule) => rule.required() }),
+    defineField({
+      name: "body",
+      title: "Article",
+      type: "text",
+      rows: 12,
+      description: "Leave a blank line between paragraphs.",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({ name: "cover", title: "Cover image", type: "mediaItem", validation: (rule) => rule.custom(stillImageValidation) }),
+    defineField({
+      name: "publishedAt",
+      title: "Publication date",
+      type: "datetime",
+      description: "The article appears on the site after it is published and this date has passed.",
+      validation: (rule) => rule.required(),
+    }),
+  ],
+  initialValue: () => ({ publishedAt: new Date().toISOString() }),
+  preview: { select: { title: "title", media: "cover.image" } },
+});
+
 export const mediaItem = defineType({
   name: "mediaItem",
   title: "Image, drawing or film",

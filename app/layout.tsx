@@ -8,6 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 import "./globals.css";
 import "./refinements.css";
 import "./upgrade.css";
+import "./editorial.css";
 const sans = localFont({
   src: "../assets/fonts/Manrope.woff2",
   variable: "--font-dalo-sans",

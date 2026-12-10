@@ -3,8 +3,24 @@ import { fetchCmsContent } from "./cms";
 import { getProjects } from "./projects";
 import { defaultSettings } from "./site-settings";
 
-// Fetch only during server rendering/builds. Browser bundles never receive API tokens.
+// Fetch only on the server. Browser bundles never receive API tokens.
 export const getContent = cache(async () => {
   const cms = await fetchCmsContent();
-  return cms ?? { projects: getProjects(), settings: defaultSettings };
+  const content = cms ?? {
+    projects: getProjects(),
+    settings: defaultSettings,
+    articles: [],
+  };
+  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (!productionHost) return content;
+  return {
+    ...content,
+    settings: {
+      ...content.settings,
+      brand: {
+        ...content.settings.brand,
+        siteUrl: new URL(`https://${productionHost}`).origin,
+      },
+    },
+  };
 });

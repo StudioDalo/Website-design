@@ -1,9 +1,11 @@
 "use client";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { enquiryEmailHref } from "@/lib/contact";
 import type { Project } from "@/lib/types";
 import { useSite } from "./site-provider";
 import { instagramProfile } from "@/lib/social";
 import { Icon } from "./icons";
+const subscribe = () => () => {};
 export function Contact({
   reference,
   onClearReference,
@@ -19,6 +21,39 @@ export function Contact({
   const subject = project
     ? `Project enquiry — ${project.title}`
     : `Project enquiry — ${brand.name}`;
+  const [draft, setDraft] = useState("");
+  const [status, setStatus] = useState("");
+  const interactive = useSyncExternalStore(subscribe, () => true, () => false);
+
+  async function prepareEnquiry(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const name = String(fields.get("name") || "").trim();
+    const message = String(fields.get("message") || "").trim();
+    if (!name || !message) {
+      setStatus("Enter your name and a short project brief.");
+      return;
+    }
+    const reply = String(fields.get("reply") || "").trim();
+    const body = [
+      `Name: ${name}`,
+      reply && `Reply email: ${reply}`,
+      project && `Project reference: ${project.title}`,
+      `\n${message}`,
+    ].filter(Boolean).join("\n");
+    setDraft(body);
+    if (brand.email) {
+      window.location.href = enquiryEmailHref(brand.email, subject, body);
+      setStatus("Your email draft is ready. Review and send it in your email app.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(body);
+      setStatus("Enquiry copied. Open Instagram and paste it into a message.");
+    } catch {
+      setStatus("Copy the prepared enquiry below and send it through Instagram.");
+    }
+  }
   return (
     <section
       id="contact"
@@ -58,6 +93,21 @@ export function Contact({
           A little about the space, where it is and what you have in mind is a
           helpful starting point.
         </p>
+        {interactive && (brand.email || instagram) && (
+          <form className="enquiry-draft" aria-label="Prepare a project enquiry" onSubmit={prepareEnquiry}>
+            <div className="enquiry-fields">
+              <label>Your name<input name="name" autoComplete="name" required maxLength={100} /></label>
+              <label>Reply email (optional)<input name="reply" type="email" autoComplete="email" maxLength={254} /></label>
+            </div>
+            <label>Project brief<textarea name="message" rows={4} required maxLength={1600} /></label>
+            <button className="button button-light" type="submit">
+              {brand.email ? "Prepare email" : "Copy enquiry"} <Icon />
+            </button>
+            {!brand.email && <p>Paste the prepared brief into an Instagram message to the studio.</p>}
+            <p role="status">{status}</p>
+            {draft && <label>Prepared enquiry<textarea readOnly rows={5} value={draft} /></label>}
+          </form>
+        )}
         {brand.email && (
           <a
             className="button button-light"

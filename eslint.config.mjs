@@ -13,6 +13,7 @@ export default defineConfig([
     "artifacts/**",
     "test-results/**",
     "playwright-report/**",
+    "public/admin/**",
     "next-env.d.ts",
     "studio/**",
   ]),

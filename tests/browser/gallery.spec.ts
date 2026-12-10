@@ -153,7 +153,14 @@ test("data-saving preference retains manual gallery navigation", async ({
 test("missing gallery media leaves captions and next-image controls usable", async ({
   page,
 }) => {
-  await page.route("**/media/courtyard-render.webp", (route) => route.abort());
+  const coverPath = "/media/courtyard-render.webp";
+  await page.route(
+    (url) =>
+      url.pathname === coverPath ||
+      (url.pathname === "/_next/image" &&
+        url.searchParams.get("url") === coverPath),
+    (route) => route.abort(),
+  );
   await openGallery(page);
   await expect(page.locator(".gallery-stage .media-fallback")).toBeVisible();
   await page.getByRole("button", { name: "Next image", exact: true }).click();

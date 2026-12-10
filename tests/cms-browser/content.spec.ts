@@ -164,3 +164,11 @@ test("single-image gallery disables navigation; video gallery retains native con
     page.getByRole("button", { name: "Play slideshow", exact: true }),
   ).toBeDisabled();
 });
+test("published journal articles have their own page and sitemap entry", async ({ page, request }) => {
+  await page.goto("/journal/");
+  await page.getByRole("link", { name: /Working with existing buildings/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Working with existing buildings");
+  await expect(page.getByText("Keep what still works.")).toBeVisible();
+  const sitemap = await request.get("/sitemap.xml");
+  expect(await sitemap.text()).toContain("/journal/working-with-existing-buildings/");
+});

@@ -9,12 +9,12 @@ export default function BrandAssets() {
   return (
     <main id="main" className="information-page">
       <Link href="/">Back to the website</Link>
-      <h1>Studio Da’lo brand assets</h1>
+      <header className="editorial-masthead"><h1>Studio Da’lo brand assets</h1>
       <p>
         The original DA symbol and stacked wordmark, exported from vector
         artwork. PNG backgrounds are transparent. Use light artwork on dark
         backgrounds and dark artwork on light backgrounds.
-      </p>
+      </p></header>
       <div className="brand-downloads">
         {["logo", "symbol"].flatMap((kind) =>
           ["light", "dark"].map((tone) => (

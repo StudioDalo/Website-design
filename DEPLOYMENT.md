@@ -1,6 +1,18 @@
 # Deployment and publishing
 
-The live website is https://imaginative-belekoy-450f0d.netlify.app/ and the standalone editor is https://imaginative-belekoy-450f0d.netlify.app/admin/.
+## Vercel portfolio
+
+The stable Vercel address is https://studio-dalo-private-preview.vercel.app/. Build the source branch `vercel-private-preview` with Next.js and the Production environment variables `SANITY_PROJECT_ID=eurg3hlb`, `SANITY_DATASET=production` and `SANITY_CONTENT_ENABLED=1`. Vercel's `VERCEL_PROJECT_PRODUCTION_URL` supplies the canonical host when system variables are enabled.
+
+The server reads the published Sanity collection. After five minutes, the next request can trigger a refresh and may receive the previous page while it regenerates. Check the stable page again after regeneration. New project and journal slugs can render on request. The Vercel workflow uses this timed refresh without requiring a webhook or a paid service. A public dataset needs no read token. Keep any future private dataset token server-side.
+
+The journal appears at `/journal/`. Journal articles use an additive Studio schema and appear after they are published and their publication date has arrived. The repository's Vercel build command packages the standalone editor at `/admin/` with the portfolio. Existing authorised Studio members continue to use the same Sanity project and dataset.
+
+For Studio sign-in on Vercel, add the exact stable Vercel origin in Sanity's API settings under **CORS Origins**, with credentials enabled. Preserve the existing Netlify editor origin. Public portfolio reads from Vercel's server do not use browser CORS.
+
+## Netlify portfolio and standalone editor
+
+The Netlify website is https://imaginative-belekoy-450f0d.netlify.app/ and its standalone editor is https://imaginative-belekoy-450f0d.netlify.app/admin/.
 
 ## Current production connection
 

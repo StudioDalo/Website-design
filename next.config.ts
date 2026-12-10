@@ -20,6 +20,13 @@ const config: NextConfig = {
         },
       }
     : {
+        async rewrites() {
+          return {
+            fallback: [
+              { source: "/admin/:path*", destination: "/admin/index.html" },
+            ],
+          };
+        },
         images: {
           remotePatterns: [
             {

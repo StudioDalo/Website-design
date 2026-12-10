@@ -38,6 +38,14 @@ globalThis.fetch = async (input, init) => {
   if (url.startsWith("https://example.api.sanity.io/")) {
     return Response.json({
       result: {
+        articles: [{
+          title: "Working with existing buildings",
+          slug: "working-with-existing-buildings",
+          summary: "A note on reusing what is already there.",
+          body: "Start with the existing structure.\n\nKeep what still works.",
+          publishedAt: "2026-01-01T09:00:00Z",
+          cover: image,
+        }],
         projects: [
           project,
           {

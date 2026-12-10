@@ -1,4 +1,4 @@
-import type { Project, Media } from "./types";
+import type { Article, Project, Media } from "./types";
 import { defaultSettings, type SiteSettings } from "./site-settings";
 import { instagramProfile } from "./social";
 
@@ -251,8 +251,33 @@ export function settingsFromCms(
 const mediaProjection = `type,alt,caption,credit,"src":select(type == "video" => video.asset->url, image.asset->url),"width":select(type == "video" => width,image.asset->metadata.dimensions.width),"height":select(type == "video" => height,image.asset->metadata.dimensions.height),"poster":poster.asset->url,"focalX":image.hotspot.x,"focalY":image.hotspot.y`;
 export const contentQuery = `{
 "projects":*[_type == "project" && approved == true && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{_id,title,"slug":slug.current,discipline,sector,year,location,status,introduction,overview,challenge,approach,outcome,role,contribution,practice,collaborators,featuredOrder,approved,placeholder,tags,coverLabel,seo{title,description,image{${mediaProjection}}},hero{${mediaProjection}},gallery[]{${mediaProjection}}},
+"articles":*[_type == "article" && !(_id in path("drafts.**")) && !(_id in path("versions.**")) && dateTime(publishedAt) <= dateTime(now())] | order(publishedAt desc, _id asc){title,"slug":slug.current,summary,body,publishedAt,cover{${mediaProjection}}},
 "settings":*[_type == "siteSettings" && _id == "siteSettings"][0]{brand,profile,approach,capabilities,appearance,labels,logos{light{${mediaProjection}},dark{${mediaProjection}},icon{${mediaProjection}}},seo{title,description,image{${mediaProjection}}},hero{mode,images[]{_type,_ref,${mediaProjection}},video{${mediaProjection}}},home{heroEyebrow,heroIntro,heroIntroEmphasis,heroStatement,heroStatementEmphasis,heroDescription,introEyebrow,introTitle,introEmphasis,collectionTitle,collectionEmphasis,collectionDescription,aboutTitle,aboutEmphasis,approachTitle,approachEmphasis,approachDescription,contactTitle,contactEmphasis,contactDescription,interludeTitle,interludeEmphasis,aboutImage{${mediaProjection}},interludeImage{${mediaProjection}}}}
 }`;
+
+function articlesFromCms(values: unknown): Article[] {
+  if (!Array.isArray(values)) return [];
+  const articles = new Map<string, Article>();
+  for (const value of values) {
+    const item = record(value);
+    const { slug, title, summary, body, publishedAt } = item;
+    if (
+      typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+      typeof title !== "string" || !title.trim() ||
+      typeof summary !== "string" || !summary.trim() ||
+      typeof body !== "string" || !body.trim() ||
+      typeof publishedAt !== "string" || !Number.isFinite(Date.parse(publishedAt)) ||
+      articles.has(slug)
+    ) continue;
+    articles.set(slug, {
+      slug, title, summary, publishedAt,
+      paragraphs: body.trim().split(/\n\s*\n/),
+      cover: item.cover ? stillImageFromCms(item.cover) : undefined,
+    });
+  }
+  return [...articles.values()];
+}
+
 export async function fetchCmsContent(
   env: Record<string, string | undefined> = process.env,
   fetcher: typeof fetch = fetch,
@@ -274,11 +299,13 @@ export async function fetchCmsContent(
   );
   url.searchParams.set("query", contentQuery);
   url.searchParams.set("perspective", "published");
-  url.searchParams.set("tag", buildTag);
-  // Next's default fetch policy reads once when prerendering each fresh build.
-  // Explicit no-store would opt this route out of static export.
+  const staticExport = env.STUDIO_DALO_STATIC_EXPORT === "1";
+  url.searchParams.set("tag", staticExport ? buildTag : "studio-dalo");
+  // Next refreshes the shared published snapshot on request after five minutes.
+  // The static Netlify export still consumes one snapshot per build.
   const response = await fetcher(url, {
     signal: AbortSignal.timeout(20000),
+    ...(staticExport ? {} : { next: { revalidate: 300 } }),
     headers: env.SANITY_READ_TOKEN
       ? { Authorization: `Bearer ${env.SANITY_READ_TOKEN}` }
       : {},
@@ -293,5 +320,6 @@ export async function fetchCmsContent(
   return {
     projects,
     settings: settingsFromCms(result.settings, projects),
+    articles: articlesFromCms(result.articles),
   };
 }

@@ -9,6 +9,7 @@ artifacts/*.log
 
 .next-static/
 out/
+/public/admin/
 
 .cms-test-export/
 studio/tmp/

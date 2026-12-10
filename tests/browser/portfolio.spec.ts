@@ -146,7 +146,13 @@ test("direct project, refresh, metadata, previous/next, unpublished and unknown 
 test("contact route is usable without a demo submission and preserves project context", async ({ page }) => {
   await page.goto("/?project=courtyard-study#contact");
   await expect(page.locator(".project-reference")).toContainText("Courtyard — Placeholder 01");
-  await expect(page.locator("#contact form")).toHaveCount(0);
+  await expect(page.getByRole("form", { name: "Prepare a project enquiry" })).toBeVisible();
+  await page.getByLabel("Your name").fill("Portfolio visitor");
+  await page.getByLabel("Project brief").fill("An interior renovation.");
+  await page.getByRole("button", { name: "Copy enquiry" }).click();
+  await expect(page.getByLabel("Prepared enquiry")).toHaveValue(
+    /Project reference: Courtyard — Placeholder 01\s+An interior renovation\./,
+  );
   await expect(page.locator("#contact a[href='https://www.instagram.com/studiodalo_london/']")).toBeVisible();
   await expect(page.locator("#contact")).not.toContainText("Demo only");
   await page.getByRole("button", { name: "Remove project reference" }).click();

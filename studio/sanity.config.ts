@@ -1,6 +1,6 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
-import { mediaItem, project, siteSettings } from "./schema";
+import { article, mediaItem, project, siteSettings } from "./schema";
 import { Welcome } from "./welcome";
 import { ProjectPreview } from "./preview";
 import projectConfig from "../sanity-project.json";
@@ -25,6 +25,7 @@ export default defineConfig({
         S.list()
           .title("Your website")
           .items([
+            S.documentTypeListItem("article").title("Journal"),
             S.listItem()
               .title("Website settings")
               .child(
@@ -55,7 +56,7 @@ export default defineConfig({
     { name: "getting-started", title: "Getting started", component: Welcome },
   ],
   schema: {
-    types: [mediaItem, project, siteSettings],
+    types: [mediaItem, project, siteSettings, article],
     templates: (templates) =>
       templates.filter((t) => t.schemaType !== "siteSettings"),
   },

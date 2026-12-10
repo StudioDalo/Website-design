@@ -52,6 +52,7 @@ export function Portfolio({
 }) {
   const { brand, profile, approach, capabilities, home } = useSite();
   const hasDemonstrations = projects.some((p) => p.placeholder);
+  const featured = projects.find((project) => !project.placeholder) ?? projects[0];
   const interlude =
     home.interludeImage ?? projects[5]?.hero ?? projects[0]?.hero;
   const aboutImage = home.aboutImage ?? projects[3]?.hero ?? projects[0]?.hero;
@@ -166,19 +167,22 @@ export function Portfolio({
   return (
     <>
       <CinematicHero projects={projects} />
-      <section className="collection-intro">
-        <span className="eyebrow">{home.introEyebrow}</span>
-        <p>
-          {home.introTitle}
-          <br />
-          <em>{home.introEmphasis}</em>
-        </p>
-        <div>
-          <span>
-            {home.heroIntro} <em>{home.heroIntroEmphasis}</em>
-          </span>
-          <span>{home.heroEyebrow}</span>
+      <section className="studio-intro" aria-labelledby="studio-intro-title">
+        <div className="studio-intro-copy" data-arrival>
+          <p className="eyebrow">{home.introEyebrow}</p>
+          <h2 id="studio-intro-title">
+            {home.introTitle} <em>{home.introEmphasis}</em>
+          </h2>
+          <p>{home.heroIntro} <em>{home.heroIntroEmphasis}</em></p>
+          <p>{home.heroEyebrow}</p>
+          <a href="#about" className="text-button">Explore the studio <Icon /></a>
         </div>
+        {featured && (
+          <Link href={`/work/${featured.slug}`} className="studio-intro-feature">
+            <Media media={featured.hero} sizes="(max-width: 767px) 90vw, 44vw" />
+            <span>{featured.title} <Icon /></span>
+          </Link>
+        )}
       </section>
       <section
         id="work"
@@ -322,11 +326,8 @@ export function Portfolio({
                     <Media
                       media={p.hero}
                       motion={motion && !selected}
-                      sizes="(max-width: 419px) 90vw, (max-width: 1024px) 44vw, (max-width: 1399px) 30vw, 22vw"
+                      sizes={i === 0 ? "92vw" : "(max-width: 767px) 90vw, 45vw"}
                     />
-                    <span className="card-number">
-                      {p.featuredOrder.toString().padStart(2, "0")}
-                    </span>
                     <span className="card-open" aria-hidden="true">
                       <Icon />
                     </span>
@@ -508,13 +509,12 @@ export function Portfolio({
             </article>
           ))}
         </div>
-        <div className="capabilities">
-          <span className="eyebrow">A wider field of design</span>
+        <div className="capabilities" id="services">
+          <h3 className="services-heading">Design services</h3>
           {capabilities.map((item) => (
             <div key={item.title}>
-              <h3>{item.title}</h3>
+              <h4>{item.title}</h4>
               <p>{item.body}</p>
-              <Icon />
             </div>
           ))}
         </div>

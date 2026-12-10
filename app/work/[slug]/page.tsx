@@ -7,7 +7,6 @@ import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { neighbors } from "@/lib/catalog";
 
-export const dynamicParams = false;
 export async function generateStaticParams() {
   const { projects } = await getContent();
   return projects.map((p) => ({ slug: p.slug }));
