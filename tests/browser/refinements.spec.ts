@@ -180,3 +180,40 @@ test("the middle process card rises into line only on wide screens with motion",
   await page.setViewportSize({width: 390, height: 844});
   await expect(middle).toHaveCSS("translate", "none");
 });
+
+test("process cards grow and shrink together when a description changes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const cards = page.locator(".approach-grid article");
+  await expect(cards).toHaveCount(3);
+  const measure = () => cards.evaluateAll(elements =>
+    elements.map(element => {
+      const { width, height } = element.getBoundingClientRect();
+      return { width, height };
+    }),
+  );
+  const description = cards.nth(1).locator("p");
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const before = await measure();
+    for (const card of before) {
+      expect(card.width).toBeCloseTo(before[0].width, 0);
+      expect(card.height).toBe(before[0].height);
+    }
+
+    const original = await description.textContent();
+    await description.evaluate(element => {
+      element.textContent = (element.textContent + " ").repeat(5).trim();
+    });
+    const after = await measure();
+    for (const card of after) {
+      expect(card.height).toBeGreaterThan(before[0].height);
+      expect(card.height).toBe(after[0].height);
+    }
+
+    await description.evaluate((element, text) => { element.textContent = text; }, original);
+    expect(await measure()).toEqual(before);
+  }
+});
