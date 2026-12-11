@@ -7,11 +7,10 @@ import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./dialog";
 import { BrandMark } from "./brand-mark";
 import { Icon } from "./icons";
-import { instagramProfile } from "@/lib/social";
+import { SocialLinks } from "./social-links";
 
 export function Header({ count }: { count: number }) {
   const { brand, labels } = useSite();
-  const instagram = instagramProfile(brand.instagram);
   const [menu, setMenu] = useState(false);
   const header = useRef<HTMLElement>(null);
   const pathname = usePathname();
@@ -105,41 +104,31 @@ export function Header({ count }: { count: number }) {
           titleId="menu-title"
           className="menu-dialog"
           closeLabel="Close navigation"
+          header={<span id="menu-title">{brand.name} / Menu</span>}
         >
-          <span id="menu-title" className="eyebrow">
-            {brand.name} / Menu
-          </span>
           <nav aria-label="Mobile navigation">
             {[
               ["/", "Home"],
-              ["/work/", labels.work],
               ["/about/", labels.about],
+              ["/work/", labels.work],
               ["/#approach", labels.approach],
               ["/journal/", "Journal"],
               ["/contact/", labels.contact],
             ].map(([href, label]) => (
-              <Link key={href} href={href} onClick={() => setMenu(false)}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
+                onClick={() => setMenu(false)}
+              >
                 <RollingLabel text={label} />
-                <Icon />
               </Link>
             ))}
           </nav>
-          <p>
-            Architecture, interiors and design
-            <br />
-            by Darlington.
-          </p>
-          {instagram && (
-            <a
-              className="menu-social"
-              href={instagram.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {instagram.handle} <Icon />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
+          <div className="menu-contacts">
+            {brand.email && <a href={`mailto:${brand.email}`}>{brand.email}</a>}
+            <SocialLinks brand={brand} />
+          </div>
         </Dialog>
       )}
     </>

@@ -19,7 +19,7 @@ export function Practice({ projects }: { projects: Project[] }) {
     const update = () => {
       frame = 0;
       if (!wide.matches) {
-        grid.style.removeProperty("--process-drop");
+        grid.style.removeProperty("--process-progress");
         return;
       }
       const viewport = window.innerHeight;
@@ -28,10 +28,7 @@ export function Practice({ projects }: { projects: Project[] }) {
         0,
         Math.min(1, (top - viewport * 0.22) / (viewport * 0.78)),
       );
-      grid.style.setProperty(
-        "--process-drop",
-        `${progress * grid.offsetHeight}px`,
-      );
+      grid.style.setProperty("--process-progress", String(progress));
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -46,7 +43,7 @@ export function Practice({ projects }: { projects: Project[] }) {
       resize.disconnect();
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
-      grid.style.removeProperty("--process-drop");
+      grid.style.removeProperty("--process-progress");
     };
   }, [quiet, approach.length]);
 

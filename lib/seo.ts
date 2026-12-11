@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { SiteSettings } from "./site-settings";
 import type { Project } from "./types";
+import { studioSocialLinks } from "./social";
 export function publicUrl(settings: SiteSettings, path = "/") {
   return new URL(path, settings.brand.siteUrl).href;
 }
@@ -53,6 +54,7 @@ export function pageMetadata(
   };
 }
 export function studioStructuredData(settings: SiteSettings) {
+  const sameAs = studioSocialLinks(settings.brand).map(({ url }) => url);
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -61,7 +63,7 @@ export function studioStructuredData(settings: SiteSettings) {
     url: settings.brand.siteUrl,
     description: settings.brand.description,
     ...(settings.brand.email ? { email: settings.brand.email } : {}),
-    ...(settings.brand.instagram ? { sameAs: [settings.brand.instagram] } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
     ...(settings.logos.dark ? { logo: settings.logos.dark.src } : {}),
   };
 }

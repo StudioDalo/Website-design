@@ -54,9 +54,11 @@ export function RevealText({ text }: { text: string }) {
 export function PortfolioFigure({
   count,
   label,
+  suffix = "",
 }: {
   count: number;
   label: string;
+  suffix?: string;
 }) {
   const number = useRef<HTMLSpanElement>(null);
   const quiet = useQuietMotion();
@@ -90,10 +92,11 @@ export function PortfolioFigure({
     <div className="portfolio-figure" data-arrival>
       <dt>{label}</dt>
       <dd>
-        <span className="sr-only">{count}</span>
+        <span className="sr-only">{count}{suffix}</span>
         <span ref={number} aria-hidden="true">
           {String(count).padStart(2, "0")}
         </span>
+        {suffix && <span aria-hidden="true">{suffix}</span>}
       </dd>
     </div>
   );

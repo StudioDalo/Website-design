@@ -44,7 +44,7 @@ export function Portfolio({
   projects: Project[];
   workOnly?: boolean;
 }) {
-  const { brand, home } = useSite();
+  const { brand, home, profile } = useSite();
   const hasDemonstrations = projects.some((p) => p.placeholder);
   const featured =
     projects.find((project) => !project.placeholder) ?? projects[0];
@@ -122,32 +122,26 @@ export function Portfolio({
                 >
                   <Media
                     media={featured.hero}
-                    sizes="(max-width: 639px) 90vw, 48vw"
+                    sizes="(max-width: 639px) 94vw, 50vw"
                   />
                   <span>
                     {featured.title} <Icon />
                   </span>
                 </Link>
               )}
-              {published.length > 0 && (
-                <dl className="portfolio-figures">
-                  <PortfolioFigure
-                    count={published.length}
-                    label="Projects in the portfolio"
-                  />
-                  <PortfolioFigure
-                    count={disciplines(published).length}
-                    label="Design disciplines"
-                  />
-                  <PortfolioFigure
-                    count={
-                      new Set(published.map((p) => p.sector).filter(Boolean))
-                        .size
-                    }
-                    label="Project sectors"
-                  />
-                </dl>
-              )}
+              <dl className="portfolio-figures">
+                <PortfolioFigure
+                  count={profile.yearsOfExperience}
+                  suffix="+"
+                  label="Years of experience in architecture and design"
+                />
+                {published.length > 0 && (
+                  <>
+                    <PortfolioFigure count={published.length} label="Projects in the portfolio" />
+                    <PortfolioFigure count={disciplines(published).length} label="Design disciplines" />
+                  </>
+                )}
+              </dl>
             </div>
           </section>
         </>

@@ -13,7 +13,7 @@ export const defaultSettings = {
     icon: undefined as Media | undefined,
   },
   labels: {
-    work: "Work",
+    work: "Project",
     about: "About",
     approach: "Approach",
     contact: "Contact",

@@ -29,6 +29,20 @@ test("published CMS project, homepage text and typography reach the rendered sit
     page.getByRole("heading", { name: /Content controlled from the dashboard/ }),
   ).toBeVisible();
   await expect(page.locator(".project-card")).toHaveCount(2);
+  await expect(page.locator(".portfolio-figure dd .sr-only").first()).toHaveText("24+");
+  await expect(page.locator("#services")).toContainText("An existing published service.");
+  await expect(page.locator("#services").getByRole("heading", { name: "Renovation Design" })).toHaveCount(1);
+  await expect(page.getByRole("combobox", { name: /Service/ }).locator("option")).toHaveText(["Select a service", "Architecture", "Renovation Design"]);
+  const footer = page.locator("footer");
+  await expect(footer.getByRole("link", { name: "Project", exact: true })).toHaveAttribute("href", "/work/");
+  await expect(footer.getByRole("link", { name: /^LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/company/example-studio/");
+  await expect(footer.getByRole("link", { name: /^Behance/ })).toHaveAttribute("href", "https://www.behance.net/example-studio");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const menu = page.getByRole("dialog");
+  await expect(menu.getByRole("link", { name: /^LinkedIn/ })).toBeVisible();
+  await expect(menu.getByRole("link", { name: /^Behance/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText(
     "PRIVATE_DRAFT_TEST_MARKER",
   );

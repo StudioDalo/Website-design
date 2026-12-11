@@ -251,13 +251,13 @@ for (const [width, height] of [
       await page.getByRole("button", { name: "Open navigation" }).click();
       await page
         .getByRole("navigation", { name: "Mobile navigation" })
-        .getByRole("link", { name: /Work/ })
+        .getByRole("link", { name: "Project", exact: true })
         .click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
     } else
       await page
         .getByRole("navigation", { name: "Main navigation" })
-        .getByRole("link", { name: "Work", exact: true })
+        .getByRole("link", { name: "Project", exact: true })
         .click();
     await expect(page.locator("#work-title")).toBeInViewport();
     await openFirst(page);

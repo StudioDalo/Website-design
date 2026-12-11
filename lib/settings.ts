@@ -1,3 +1,5 @@
+import type { SocialLink } from "./social";
+
 export const brand = {
   name: "Studio Da'lo",
   wordmark: "Da'lo",
@@ -7,9 +9,12 @@ export const brand = {
   // Add genuine, approved destinations only. Empty values render no links.
   email: "",
   instagram: "https://www.instagram.com/studiodalo_london/",
+  linkedin: "",
+  socialLinks: [] as SocialLink[],
   siteUrl: "https://studio-dalo-private-preview.vercel.app",
 };
 export const profile = {
+  yearsOfExperience: 20,
   introduction: "A considered way of seeing. A thoughtful way of making.",
   body: `${brand.name} is a space for architecture, interiors and wider design by Darlington. This portfolio is being shaped around the work, the thinking behind it, and the details that make a difference.`,
   note: "Profile in progress. Confirmed biography and project experience will be added with the first collection of work.",
@@ -31,6 +36,11 @@ export const approach = [
     body: "Bring space, light and materials together with a clear, consistent design intention.",
   },
 ];
+export const renovation = {
+  title: "Renovation Design",
+  body: "Rework existing spaces through thoughtful layouts, materials and details that make them better to use every day.",
+};
+
 export const capabilities = [
   {
     title: "Architecture",
@@ -44,4 +54,5 @@ export const capabilities = [
     title: "Design",
     body: "Objects, visual studies and ideas beyond the scale of a building.",
   },
+  renovation,
 ];

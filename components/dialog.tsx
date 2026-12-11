@@ -7,6 +7,7 @@ export function Dialog({
   onClose,
   className = "",
   closeLabel = "Close project",
+  header,
   restoreFocusTo,
   onKeyDown,
 }: {
@@ -15,6 +16,7 @@ export function Dialog({
   onClose: () => void;
   className?: string;
   closeLabel?: string;
+  header?: ReactNode;
   restoreFocusTo?: HTMLElement | null;
   onKeyDown?: (event: KeyboardEvent<HTMLDialogElement>) => void;
 }) {
@@ -120,6 +122,16 @@ export function Dialog({
       first.focus();
     }
   }
+  const closeButton = (
+    <button
+      className="icon-button dialog-close"
+      aria-label={closeLabel}
+      onClick={requestClose}
+    >
+      {header && <span>Close</span>}
+      <Icon name="close" />
+    </button>
+  );
   return (
     <dialog
       ref={ref}
@@ -140,13 +152,7 @@ export function Dialog({
       }}
     >
       <div className="dialog-surface">
-        <button
-          className="icon-button dialog-close"
-          aria-label={closeLabel}
-          onClick={requestClose}
-        >
-          <Icon name="close" />
-        </button>
+        {header ? <div className="dialog-header">{header}{closeButton}</div> : closeButton}
         {children}
       </div>
     </dialog>

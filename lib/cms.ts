@@ -1,6 +1,7 @@
 import type { Article, Project, Media } from "./types";
 import { defaultSettings, type SiteSettings } from "./site-settings";
-import { instagramProfile } from "./social";
+import { instagramProfile, linkedinUrl, socialUrl } from "./social";
+import { renovation } from "./settings";
 import { isStaticExport } from "./build-mode";
 
 type RecordValue = Record<string, unknown>;
@@ -190,6 +191,21 @@ export function settingsFromCms(
     result.brand.siteUrl = origin.origin;
   }
   result.brand.instagram = instagramProfile(result.brand.instagram)?.url || "";
+  result.brand.linkedin = linkedinUrl(result.brand.linkedin) || "";
+  const socialLinks = record(s.brand).socialLinks;
+  if (Array.isArray(socialLinks)) {
+    result.brand.socialLinks = socialLinks.flatMap((value) => {
+      const link = record(value);
+      const label = text(link.label).trim();
+      const url = socialUrl(text(link.url));
+      return label && url ? [{ label, url }] : [];
+    });
+  }
+  const years = record(s.profile).yearsOfExperience;
+  if (typeof years === "number" && Number.isInteger(years) && years > 0)
+    result.profile.yearsOfExperience = years;
+  if (result.labels.work.trim().toLowerCase() === "work" || !result.labels.work.trim())
+    result.labels.work = defaultSettings.labels.work;
   if (Array.isArray(s.questions)) {
     result.questions = s.questions.map(entry => ({
       question: text(record(entry).question).trim(),
@@ -207,6 +223,8 @@ export function settingsFromCms(
       result[key] = mapped;
     }
   }
+  if (!result.capabilities.some(({ title }) => /\brenovations?\b/i.test(title)))
+    result.capabilities = [...result.capabilities, renovation];
   for (const key of ["light", "dark", "icon"] as const) {
     const image = record(s.logos)[key];
     if (image) {

@@ -169,6 +169,11 @@ test("the middle process card rises into line only on wide screens with motion",
   const middle = grid.locator("article").nth(1);
   const positionGrid = (top: number) => grid.evaluate((node, offset) =>
     window.scrollTo(0, node.getBoundingClientRect().top + scrollY - offset), top);
+  await positionGrid(920);
+  await expect.poll(() => middle.evaluate(card => {
+    const section = card.closest(".approach-section")!;
+    return section.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom;
+  })).toBeGreaterThan(15);
   await positionGrid(620);
   await expect.poll(() => middle.evaluate(node => parseFloat(getComputedStyle(node).translate.split(" ")[1]))).toBeGreaterThan(50);
   await positionGrid(140);

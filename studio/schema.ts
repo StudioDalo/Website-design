@@ -1,6 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { HeroSequenceInput } from "./hero-sequence-input";
-import { instagramProfile } from "../lib/social";
+import { instagramProfile, linkedinUrl, socialUrl } from "../lib/social";
 const string = (name: string, title: string, description?: string) =>
   defineField({ name, title, type: "string", description });
 const prose = (name: string, title: string) =>
@@ -404,7 +404,7 @@ export const siteSettings = defineType({
       "Navigation and calls to action",
       [
         ...Object.entries({
-          work: "Work navigation",
+          work: "Project navigation",
           about: "About navigation",
           approach: "Approach navigation",
           contact: "Contact navigation",
@@ -463,6 +463,35 @@ export const siteSettings = defineType({
                 return "Enter your Instagram profile URL, for example https://www.instagram.com/studiodalo_london/.";
               }
             }),
+        }),
+        defineField({
+          name: "linkedin",
+          title: "LinkedIn profile or company page",
+          type: "url",
+          description: "Add your LinkedIn URL when ready. Once published, it appears in the footer and menu.",
+          validation: (rule) => rule.custom((value) =>
+            !value || linkedinUrl(value) ? true : "Enter an HTTPS link to your LinkedIn page.",
+          ),
+        }),
+        defineField({
+          name: "socialLinks",
+          title: "Additional social links",
+          type: "array",
+          description: "Add and reorder links for the footer and menu. Publish Website settings to make them live.",
+          of: [defineField({
+            name: "socialLink",
+            type: "object",
+            fields: [
+              defineField({ name: "label", title: "Link label", type: "string", validation: (rule) => rule.required() }),
+              defineField({
+                name: "url", title: "Profile URL", type: "url",
+                validation: (rule) => rule.required().custom((value) =>
+                  !value || socialUrl(value) ? true : "Enter a valid HTTPS URL.",
+                ),
+              }),
+            ],
+            preview: { select: { title: "label", subtitle: "url" } },
+          })],
         }),
         defineField({
           name: "siteUrl",
@@ -561,6 +590,13 @@ export const siteSettings = defineType({
         prose("introduction", "Introduction"),
         prose("body", "Biography"),
         prose("note", "Additional note"),
+        defineField({
+          name: "yearsOfExperience",
+          title: "Years of experience",
+          type: "number",
+          description: "Displayed with a plus sign on the homepage. The website uses 20 when this is blank.",
+          validation: (rule) => rule.integer().min(1),
+        }),
       ],
       "about",
     ),
@@ -577,6 +613,9 @@ export const siteSettings = defineType({
       defineField({
         name,
         title: name === "approach" ? "Approach steps" : "Capabilities",
+        description: name === "capabilities"
+          ? "The website includes Renovation Design by default. Add a Renovation Design entry here to edit its copy and place it in the list."
+          : undefined,
         type: "array",
         group: "approach",
         of: [

@@ -64,9 +64,15 @@ globalThis.fetch = async (input, init) => {
           },
         ],
         settings: {
-          brand: { email: "studio@example.org" },
+          brand: {
+            email: "studio@example.org",
+            linkedin: "https://www.linkedin.com/company/example-studio/",
+            socialLinks: [{ label: "Behance", url: "https://www.behance.net/example-studio" }],
+          },
+          profile: { yearsOfExperience: 24 },
+          capabilities: [{ title: "Architecture", body: "An existing published service." }],
           logos: { light: image, dark: image, icon: image },
-          labels: { footerNote: "Edited studio footer" },
+          labels: { work: "Work", footerNote: "Edited studio footer" },
           seo: {
             title: "Studio homepage search title",
             description: "A configured homepage description",

@@ -7,7 +7,7 @@ import { useSite } from "./site-provider";
 import { Media } from "./media";
 import { RevealText } from "./editorial-motion";
 import { Icon } from "./icons";
-import { instagramProfile } from "@/lib/social";
+import { SocialLinks } from "./social-links";
 
 export function Footer({
   images,
@@ -17,7 +17,6 @@ export function Footer({
   demonstration: boolean;
 }) {
   const { brand, labels, home } = useSite();
-  const instagram = instagramProfile(brand.instagram);
   const [paused, setPaused] = useState(false);
   return (
     <footer className="studio-footer">
@@ -83,14 +82,11 @@ export function Footer({
           </nav>
         </div>
         <div className="footer-contacts">
-          {brand.email && <a href={`mailto:${brand.email}`}>{brand.email}</a>}
-          {instagram && (
-            <a href={instagram.url} target="_blank" rel="noopener noreferrer">
-              {instagram.handle} <Icon />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
-          <a href="#top">Back to top ↑</a>
+          <div className="footer-socials">
+            {brand.email && <a href={`mailto:${brand.email}`}>{brand.email}</a>}
+            <SocialLinks brand={brand} />
+          </div>
+          <a className="footer-top" href="#top">Back to top ↑</a>
         </div>
         <div className="footer-bottom">
           <span>
