@@ -29,7 +29,7 @@ test("published CMS project, homepage text and typography reach the rendered sit
     "larger",
   );
   await expect(
-    page.getByText("Content controlled from the dashboard"),
+    page.getByRole("heading", { name: /Content controlled from the dashboard/ }),
   ).toBeVisible();
   await expect(page.locator(".project-card")).toHaveCount(2);
   await expect(page.locator("body")).not.toContainText(

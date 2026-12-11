@@ -4,6 +4,7 @@ import type { Media } from "./types";
 export const defaultSettings = {
   brand,
   profile,
+  questions: undefined as { question: string; answer: string }[] | undefined,
   approach,
   capabilities,
   logos: {

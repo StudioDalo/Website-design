@@ -7,7 +7,7 @@ export const brand = {
   // Add genuine, approved destinations only. Empty values render no links.
   email: "",
   instagram: "https://www.instagram.com/studiodalo_london/",
-  siteUrl: "https://imaginative-belekoy-450f0d.netlify.app",
+  siteUrl: "https://studio-dalo-private-preview.vercel.app",
 };
 export const profile = {
   introduction: "A considered way of seeing. A thoughtful way of making.",

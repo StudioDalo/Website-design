@@ -1,84 +1,43 @@
 import { test, expect } from "@playwright/test";
 
-test("desktop navigation is a centred compact pill and projects appear promptly", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const header = page.locator(".site-header");
-  const bounds = await header.boundingBox();
-  expect(bounds!.width).toBeGreaterThanOrEqual(720);
-  expect(bounds!.width).toBeLessThanOrEqual(780);
-  expect(bounds!.height).toBeLessThanOrEqual(64);
-  expect(Math.abs(bounds!.x + bounds!.width / 2 - 720)).toBeLessThan(1);
-  await expect(header).toHaveCSS("border-radius", "999px");
-  await expect(page.locator(".cinema-identity")).toHaveCount(0);
-  await page
-    .getByRole("link", { name: "View selected work", exact: true })
-    .click();
-  await expect(page.locator(".project-card").first()).toBeInViewport();
-  await expect
-    .poll(
-      async () =>
-        (await page.locator(".project-card").first().boundingBox())!.y,
-    )
-    .toBeLessThan(540);
-});
-
-for (const width of [320, 390, 430]) {
-  test(`phone ${width}px: shallow navigation and comfortable controls`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 844 });
+for (const width of [320, 390, 430, 900, 1440]) {
+  test(`editorial navigation and project stack at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
     await page.goto("/");
     const header = page.locator(".site-header");
     const bounds = await header.boundingBox();
-    expect(bounds!.height).toBeLessThanOrEqual(64);
-    expect(bounds!.width).toBeLessThanOrEqual(width - 24);
-    await expect(
-      header.getByRole("link", { name: "Contact", exact: true }),
-    ).toBeVisible();
-    for (const selector of [".mobile-contact", ".menu-button"]) {
-      const control = await page.locator(selector).boundingBox();
-      expect(control!.height).toBeGreaterThanOrEqual(44);
+    expect(bounds!.width).toBe(width);
+    expect(bounds!.height).toBe(68);
+    await expect(header.getByRole("button", { name: "Open navigation" })).toBeVisible();
+    if (width <= 809) {
+      await expect(header.locator(".desktop-nav")).toBeHidden();
+    } else {
+      await expect(header.locator(".desktop-nav")).toBeVisible();
     }
-    await page
-      .getByRole("link", { name: "View selected work", exact: true })
-      .click();
-    await expect(page.locator(".project-card").first()).toBeInViewport();
-    if (width >= 390) {
-      await expect
-        .poll(
-          async () =>
-            (await page.locator(".project-card").first().boundingBox())!.y,
-        )
-        .toBeLessThan(720);
-    }
-    if (width === 430) {
-      const [a, b] = await page.locator(".project-card").evaluateAll((nodes) =>
-        nodes.slice(0, 2).map((node) => {
-          const r = node.getBoundingClientRect();
-          return { x: r.x, y: r.y, width: r.width };
-        }),
-      );
-      expect(b.x).toBeGreaterThan(a.x + a.width);
-      expect(Math.abs(a.y - b.y)).toBeLessThan(1);
-    }
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBeTruthy();
+    await page.getByRole("link", { name: "View selected work", exact: true }).click();
+    await expect(page.locator("#work-title")).toBeInViewport();
+    const cards = page.locator(".project-card");
+    const first = cards.first();
+    await first.evaluate(node => {
+      window.scrollBy(0, node.getBoundingClientRect().top + node.clientHeight / 2 - 68);
+    });
+    await expect(first).toHaveCSS("position", "sticky");
+    await expect.poll(async () => (await first.boundingBox())!.y).toBe(68);
+    const second = (await cards.nth(1).boundingBox())!;
+    expect(second.y).toBeGreaterThan(68);
+    expect(second.y).toBeLessThan(68 + (await first.boundingBox())!.height);
+    expect(second.width).toBe(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
 
-test("navigation adapts to the contact and image sections, then returns to paper", async ({
+test("navigation adapts to service and image sections, then returns to paper", async ({
   page,
 }) => {
   await page.goto("/");
   const header = page.locator(".site-header");
   await expect(header).toHaveAttribute("data-tone", "light");
-  for (const selector of ["#contact", ".material-interlude"]) {
+  for (const selector of ["#approach", ".material-interlude"]) {
     await page.locator(selector).evaluate((node) =>
       window.scrollTo({
         top: node.getBoundingClientRect().top + scrollY - 10,

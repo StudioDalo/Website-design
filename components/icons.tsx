@@ -25,7 +25,7 @@ export function Icon({ name = "arrow", ...props }: Props) {
         <path d="M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7" />
       </>
     ),
-    menu: <path d="M3 8h18M3 16h18" />,
+    menu: <path d="M3 6h18M6 12h15M10 18h11" />,
     expand: <path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" />,
   };
   return (

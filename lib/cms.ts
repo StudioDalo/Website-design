@@ -190,6 +190,12 @@ export function settingsFromCms(
     result.brand.siteUrl = origin.origin;
   }
   result.brand.instagram = instagramProfile(result.brand.instagram)?.url || "";
+  if (Array.isArray(s.questions)) {
+    result.questions = s.questions.map(entry => ({
+      question: text(record(entry).question).trim(),
+      answer: text(record(entry).answer).trim(),
+    })).filter(entry => entry.question && entry.answer);
+  }
   for (const key of ["approach", "capabilities"] as const) {
     const values = s[key];
     if (Array.isArray(values)) {
@@ -253,7 +259,7 @@ const mediaProjection = `type,alt,caption,credit,"src":select(type == "video" =>
 export const contentQuery = `{
 "projects":*[_type == "project" && approved == true && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{_id,title,"slug":slug.current,discipline,sector,year,location,status,introduction,overview,challenge,approach,outcome,role,contribution,practice,collaborators,featuredOrder,approved,placeholder,tags,coverLabel,seo{title,description,image{${mediaProjection}}},hero{${mediaProjection}},gallery[]{${mediaProjection}}},
 "articles":*[_type == "article" && !(_id in path("drafts.**")) && !(_id in path("versions.**")) && dateTime(publishedAt) <= dateTime(now())] | order(publishedAt desc, _id asc){title,"slug":slug.current,summary,body,publishedAt,cover{${mediaProjection}}},
-"settings":*[_type == "siteSettings" && _id == "siteSettings"][0]{brand,profile,approach,capabilities,appearance,labels,logos{light{${mediaProjection}},dark{${mediaProjection}},icon{${mediaProjection}}},seo{title,description,image{${mediaProjection}}},hero{mode,images[]{_type,_ref,${mediaProjection}},video{${mediaProjection}}},home{heroEyebrow,heroIntro,heroIntroEmphasis,heroStatement,heroStatementEmphasis,heroDescription,introEyebrow,introTitle,introEmphasis,collectionTitle,collectionEmphasis,collectionDescription,aboutTitle,aboutEmphasis,approachTitle,approachEmphasis,approachDescription,contactTitle,contactEmphasis,contactDescription,interludeTitle,interludeEmphasis,aboutImage{${mediaProjection}},interludeImage{${mediaProjection}}}}
+"settings":*[_type == "siteSettings" && _id == "siteSettings"][0]{brand,profile,questions[]{question,answer},approach,capabilities,appearance,labels,logos{light{${mediaProjection}},dark{${mediaProjection}},icon{${mediaProjection}}},seo{title,description,image{${mediaProjection}}},hero{mode,images[]{_type,_ref,${mediaProjection}},video{${mediaProjection}}},home{heroEyebrow,heroIntro,heroIntroEmphasis,heroStatement,heroStatementEmphasis,heroDescription,introEyebrow,introTitle,introEmphasis,collectionTitle,collectionEmphasis,collectionDescription,aboutTitle,aboutEmphasis,approachTitle,approachEmphasis,approachDescription,contactTitle,contactEmphasis,contactDescription,interludeTitle,interludeEmphasis,aboutImage{${mediaProjection}},interludeImage{${mediaProjection}}}}
 }`;
 
 function articlesFromCms(values: unknown): Article[] {

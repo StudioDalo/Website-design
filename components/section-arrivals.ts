@@ -16,7 +16,7 @@ export function useSectionArrivals() {
           if (entry.boundingClientRect.top < 80) continue;
           animations.push(
             entry.target.animate(
-              [{ transform: "translateY(12px)" }, { transform: "none" }],
+              [{ opacity: 0.4, transform: "translateY(24px)", filter: "blur(3px)" }, { opacity: 1, transform: "none", filter: "none" }],
               { duration: 520, easing: "cubic-bezier(.16,1,.3,1)" },
             ),
           );

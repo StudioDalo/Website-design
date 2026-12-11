@@ -8,6 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return real.length || articles.length
     ? [
         { url: publicUrl(settings) },
+        ...["/work/", "/about/", "/contact/"].map(path => ({ url: publicUrl(settings, path) })),
         ...real.map((project) => ({
           url: publicUrl(settings, `/work/${project.slug}/`),
         })),

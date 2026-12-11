@@ -16,7 +16,7 @@ test("collection filters, counts, search, reset, empty state and view parity", a
   await page.getByRole("button", { name: /^Architecture/ }).click();
   await expect(page.locator(".project-card")).toHaveCount(3);
   await expect(page.locator(".result-count")).toContainText("03 projects");
-  const wallTitles = await page.locator(".card-caption h3").allTextContents();
+  const wallTitles = await page.locator(".card-caption h3 .sr-only").allTextContents();
   await page.getByRole("button", { name: "Index view", exact: true }).click();
   await expect(page.locator(".index-row")).toHaveCount(3);
   expect(await page.locator(".index-project strong").allTextContents()).toEqual(
@@ -280,7 +280,7 @@ for (const [width, height] of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBeTruthy();
-    if (width < 768) {
+    if (width <= 809) {
       await page.getByRole("button", { name: "Open navigation" }).click();
       await page
         .getByRole("navigation", { name: "Mobile navigation" })

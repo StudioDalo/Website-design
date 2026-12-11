@@ -27,6 +27,7 @@ export default async function Journal() {
             <article key={article.slug}>
               <Link href={`/journal/${article.slug}/`}>
                 {article.cover && <Media media={article.cover} sizes="(max-width: 720px) 100vw, 48vw" />}
+                <time dateTime={article.publishedAt}>{new Date(article.publishedAt).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}</time>
                 <h2>{article.title}</h2>
               </Link>
               <p>{article.summary}</p>

@@ -564,6 +564,15 @@ export const siteSettings = defineType({
       ],
       "about",
     ),
+    defineField({
+      name: "questions",
+      title: "Common questions",
+      type: "array",
+      group: "about",
+      description: "Arrange the questions shown on the website. Each answer opens beneath its question.",
+      of: [{ type: "object", fields: [string("question", "Question"), prose("answer", "Answer")],
+        preview: { select: { title: "question", subtitle: "answer" } } }],
+    }),
     ...["approach", "capabilities"].map((name) =>
       defineField({
         name,

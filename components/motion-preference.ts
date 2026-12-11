@@ -8,10 +8,10 @@ function subscribe(callback: () => void) {
   const query = matchMedia("(prefers-reduced-motion: reduce)");
   const network = connection();
   query.addEventListener("change", callback);
-  network?.addEventListener("change", callback);
+  network?.addEventListener?.("change", callback);
   return () => {
     query.removeEventListener("change", callback);
-    network?.removeEventListener("change", callback);
+    network?.removeEventListener?.("change", callback);
   };
 }
 function snapshot() {

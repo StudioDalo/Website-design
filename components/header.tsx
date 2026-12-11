@@ -1,4 +1,5 @@
 "use client";
+import { RollingLabel } from "./rolling-label";
 import Link from "next/link";
 import { useSite } from "./site-provider";
 import { useEffect, useRef, useState } from "react";
@@ -6,8 +7,8 @@ import { Dialog } from "./dialog";
 import { BrandMark } from "./brand-mark";
 import { Icon } from "./icons";
 import { instagramProfile } from "@/lib/social";
-const items = ["Work", "About", "Approach", "Contact"];
-export function Header() {
+
+export function Header({ count }: { count: number }) {
   const { brand, labels } = useSite();
   const instagram = instagramProfile(brand.instagram);
   const [menu, setMenu] = useState(false);
@@ -56,39 +57,21 @@ export function Header() {
         Skip to content
       </a>
       <header ref={header} className="site-header" data-tone="light">
-        <Link href="/" className="brand" aria-label={`${brand.name} home`}>
-          <BrandMark />
-          <span>
-            STUDIO
-            <br />
-            {brand.wordmark.toUpperCase()}
-            <span className="brand-dot">.</span>
-          </span>
-        </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
-          {items.map((item) => (
-            <Link
-              key={
-                labels[
-                  item.toLowerCase() as
-                    "work" | "about" | "approach" | "contact"
-                ]
-              }
-              href={`/#${item.toLowerCase()}`}
-              className={item === "Contact" ? "contact-link" : ""}
-            >
-              {
-                labels[
-                  item.toLowerCase() as
-                    "work" | "about" | "approach" | "contact"
-                ]
-              }
-              {item === "Contact" && <Icon />}
-            </Link>
-          ))}
+          <Link href="/#work" aria-label={labels.work}>
+            <RollingLabel text={labels.work} />
+            <sup aria-hidden="true">{count}</sup>
+          </Link>
+          <Link href="/about/">
+            <RollingLabel text={labels.about} />
+          </Link>
         </nav>
-        <Link className="mobile-contact" href="/#contact">
-          {labels.contact}
+        <Link href="/" className="brand" aria-label={brand.name + " home"}>
+          {brand.name}
+          <BrandMark />
+        </Link>
+        <Link href="/contact/" className="header-enquire">
+          {labels.contact} <Icon />
         </Link>
         <button
           className="menu-button icon-button"
@@ -107,27 +90,19 @@ export function Header() {
           closeLabel="Close navigation"
         >
           <span id="menu-title" className="eyebrow">
-            Explore {brand.name}
+            {brand.name} / Menu
           </span>
           <nav aria-label="Mobile navigation">
-            {items.map((item, i) => (
-              <Link
-                key={
-                  labels[
-                    item.toLowerCase() as
-                      "work" | "about" | "approach" | "contact"
-                  ]
-                }
-                href={`/#${item.toLowerCase()}`}
-                onClick={() => setMenu(false)}
-              >
-                <small>0{i + 1}</small>
-                {
-                  labels[
-                    item.toLowerCase() as
-                      "work" | "about" | "approach" | "contact"
-                  ]
-                }
+            {[
+              ["/", "Home"],
+              ["/work/", labels.work],
+              ["/about/", labels.about],
+              ["/#approach", labels.approach],
+              ["/journal/", "Journal"],
+              ["/contact/", labels.contact],
+            ].map(([href, label]) => (
+              <Link key={href} href={href} onClick={() => setMenu(false)}>
+                <RollingLabel text={label} />
                 <Icon />
               </Link>
             ))}

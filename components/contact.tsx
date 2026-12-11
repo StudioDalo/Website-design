@@ -4,18 +4,19 @@ import { enquiryEmailHref } from "@/lib/contact";
 import type { Project } from "@/lib/types";
 import { useSite } from "./site-provider";
 import { instagramProfile } from "@/lib/social";
+import { RevealText } from "./editorial-motion";
 import { Icon } from "./icons";
 const subscribe = () => () => {};
 export function Contact({
-  reference,
+  reference = "",
   onClearReference,
   projects,
 }: {
-  reference: string;
-  onClearReference: () => void;
+  reference?: string;
+  onClearReference?: () => void;
   projects: Project[];
 }) {
-  const { brand, home, labels } = useSite();
+  const { brand, home, labels, capabilities } = useSite();
   const project = projects.find((p) => p.slug === reference);
   const instagram = instagramProfile(brand.instagram);
   const subject = project
@@ -35,9 +36,13 @@ export function Contact({
       return;
     }
     const reply = String(fields.get("reply") || "").trim();
+    const location = String(fields.get("location") || "").trim();
+    const service = String(fields.get("service") || "").trim();
     const body = [
       `Name: ${name}`,
       reply && `Reply email: ${reply}`,
+      location && `Location: ${location}`,
+      service && `Service: ${service}`,
       project && `Project reference: ${project.title}`,
       `\n${message}`,
     ].filter(Boolean).join("\n");
@@ -58,7 +63,7 @@ export function Contact({
     <section
       id="contact"
       className="contact-section section-anchor"
-      data-nav-tone="dark"
+      data-nav-tone="light"
     >
       <div className="contact-heading" data-arrival>
         <span className="eyebrow">
@@ -66,9 +71,7 @@ export function Contact({
           {labels.startConversation}
         </span>
         <h2 id="contact-title" tabIndex={-1}>
-          {home.contactTitle}
-          <br />
-          <em>{home.contactEmphasis}</em>
+          <RevealText text={home.contactTitle + " " + home.contactEmphasis} />
         </h2>
         <p>{home.contactDescription}</p>
       </div>
@@ -98,6 +101,13 @@ export function Contact({
             <div className="enquiry-fields">
               <label>Your name<input name="name" autoComplete="name" required maxLength={100} /></label>
               <label>Reply email (optional)<input name="reply" type="email" autoComplete="email" maxLength={254} /></label>
+            </div>
+            <div className="enquiry-fields">
+              <label>Project location (optional)<input name="location" maxLength={160} /></label>
+              {capabilities.length > 0 && <label>Service (optional)<select name="service" defaultValue="">
+                <option value="">Select a service</option>
+                {capabilities.map(item => <option key={item.title}>{item.title}</option>)}
+              </select></label>}
             </div>
             <label>Project brief<textarea name="message" rows={4} required maxLength={1600} /></label>
             <button className="button button-light" type="submit">

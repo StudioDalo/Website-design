@@ -11,7 +11,9 @@ import type { Project } from "@/lib/types";
 import { disciplines, filterProjects, neighbors } from "@/lib/catalog";
 import { useSite } from "./site-provider";
 import { Media } from "./media";
-import { BrandMark } from "./brand-mark";
+import { StudioQuestions } from "@/components/studio-questions";
+import { Practice } from "./practice";
+import { PortfolioFigure, RevealText } from "./editorial-motion";
 import { Icon } from "./icons";
 import { Dialog } from "./dialog";
 import { ProjectStory } from "./project-story";
@@ -46,16 +48,18 @@ function getView(): "wall" | "index" {
 export function Portfolio({
   projects,
   initialReference = "",
+  workOnly = false,
 }: {
   projects: Project[];
   initialReference?: string;
+  workOnly?: boolean;
 }) {
-  const { brand, profile, approach, capabilities, home } = useSite();
+  const { brand, home } = useSite();
   const hasDemonstrations = projects.some((p) => p.placeholder);
-  const featured = projects.find((project) => !project.placeholder) ?? projects[0];
-  const interlude =
-    home.interludeImage ?? projects[5]?.hero ?? projects[0]?.hero;
-  const aboutImage = home.aboutImage ?? projects[3]?.hero ?? projects[0]?.hero;
+  const featured =
+    projects.find((project) => !project.placeholder) ?? projects[0];
+  const published = projects.filter((project) => !project.placeholder);
+  const WorkHeading = workOnly ? "h1" : "h2";
   const collection = useRef<HTMLDivElement>(null);
   const quiet = useQuietMotion();
   useSectionArrivals();
@@ -117,12 +121,14 @@ export function Portfolio({
   useEffect(() => {
     document.title = selected
       ? `${selected.title} — ${brand.name}`
-      : `${brand.name} — Architecture, Interiors & Design`;
+      : workOnly
+        ? `Work — ${brand.name}`
+        : `${brand.name} — Architecture, Interiors & Design`;
     if (selected) {
       dialogContent.current?.closest("dialog")?.scrollTo({ top: 0 });
       document.getElementById("project-title")?.focus({ preventScroll: true });
     }
-  }, [selected, brand.name]);
+  }, [selected, brand.name, workOnly]);
   function setView(value: "wall" | "index") {
     captureCollection();
     try {
@@ -166,24 +172,64 @@ export function Portfolio({
   }
   return (
     <>
-      <CinematicHero projects={projects} />
-      <section className="studio-intro" aria-labelledby="studio-intro-title">
-        <div className="studio-intro-copy" data-arrival>
-          <p className="eyebrow">{home.introEyebrow}</p>
-          <h2 id="studio-intro-title">
-            {home.introTitle} <em>{home.introEmphasis}</em>
-          </h2>
-          <p>{home.heroIntro} <em>{home.heroIntroEmphasis}</em></p>
-          <p>{home.heroEyebrow}</p>
-          <a href="#about" className="text-button">Explore the studio <Icon /></a>
-        </div>
-        {featured && (
-          <Link href={`/work/${featured.slug}`} className="studio-intro-feature">
-            <Media media={featured.hero} sizes="(max-width: 767px) 90vw, 44vw" />
-            <span>{featured.title} <Icon /></span>
-          </Link>
-        )}
-      </section>
+      {!workOnly && (
+        <>
+          <CinematicHero projects={projects} />
+          <section
+            className="studio-intro"
+            aria-labelledby="studio-intro-title"
+          >
+            <div className="studio-intro-copy" data-arrival>
+              <p className="eyebrow">{home.introEyebrow}</p>
+              <h2 id="studio-intro-title">
+                <RevealText text={home.introTitle + " " + home.introEmphasis} />
+              </h2>
+              <p>
+                {home.heroIntro} <em>{home.heroIntroEmphasis}</em>
+              </p>
+              <p>{home.heroEyebrow}</p>
+              <a href="#about" className="text-button">
+                Explore the studio <Icon />
+              </a>
+            </div>
+            <div className="studio-intro-facts">
+              {featured && (
+                <Link
+                  href={`/work/${featured.slug}`}
+                  className="studio-intro-feature"
+                >
+                  <Media
+                    media={featured.hero}
+                    sizes="(max-width: 767px) 90vw, 44vw"
+                  />
+                  <span>
+                    {featured.title} <Icon />
+                  </span>
+                </Link>
+              )}
+              {published.length > 0 && (
+                <dl className="portfolio-figures">
+                  <PortfolioFigure
+                    count={published.length}
+                    label="Projects in the portfolio"
+                  />
+                  <PortfolioFigure
+                    count={disciplines(published).length}
+                    label="Design disciplines"
+                  />
+                  <PortfolioFigure
+                    count={
+                      new Set(published.map((p) => p.sector).filter(Boolean))
+                        .size
+                    }
+                    label="Project sectors"
+                  />
+                </dl>
+              )}
+            </div>
+          </section>
+        </>
+      )}
       <section
         id="work"
         className="work-section section-anchor"
@@ -192,12 +238,12 @@ export function Portfolio({
         <div className="section-heading" data-arrival>
           <div>
             <span className="eyebrow section-index">01 / The collection</span>
-            <h2 id="work-title">
-              {home.collectionTitle}
-              <br />
-              <em>{home.collectionEmphasis}</em>
+            <WorkHeading id="work-title">
+              <RevealText
+                text={home.collectionTitle + " " + home.collectionEmphasis}
+              />
               <sup>({projects.length.toString().padStart(2, "0")})</sup>
-            </h2>
+            </WorkHeading>
           </div>
           <p>{home.collectionDescription}</p>
         </div>
@@ -205,7 +251,9 @@ export function Portfolio({
           <div className="demo-banner">
             <span className="status-dot" />
             <p>
-              AI-generated demonstration studies · Not completed commissions.
+              {published.length
+                ? "The collection includes labelled demonstration studies."
+                : "AI-generated demonstration studies · Not completed commissions."}
             </p>
             <a href="#about">
               Meet the studio <Icon />
@@ -317,6 +365,7 @@ export function Portfolio({
               {results.map((p, i) => (
                 <Link
                   className="project-card"
+                  data-nav-tone="dark"
                   data-project-id={p.id}
                   href={`/work/${p.slug}`}
                   key={p.id}
@@ -326,7 +375,7 @@ export function Portfolio({
                     <Media
                       media={p.hero}
                       motion={motion && !selected}
-                      sizes={i === 0 ? "92vw" : "(max-width: 767px) 90vw, 45vw"}
+                      sizes="100vw"
                     />
                     <span className="card-open" aria-hidden="true">
                       <Icon />
@@ -341,9 +390,13 @@ export function Portfolio({
                   </div>
                   <div className="card-caption">
                     <h3>
-                      {p.placeholder
-                        ? p.title.replace(/ — Placeholder \d+$/, "")
-                        : p.title}
+                      <RevealText
+                        text={
+                          p.placeholder
+                            ? p.title.replace(/ — Placeholder \d+$/, "")
+                            : p.title
+                        }
+                      />
                     </h3>
                     <Icon />
                     <p>
@@ -353,6 +406,7 @@ export function Portfolio({
                       {p.year && <span>{p.year}</span>}
                     </p>
                   </div>
+                  <p className="card-summary">{p.introduction}</p>
                   <span className="sr-only">
                     {p.placeholder
                       ? `Demonstration imagery — replace with ${brand.name} work.`
@@ -420,110 +474,15 @@ export function Portfolio({
           </span>
         </p>
       </section>
-      {interlude && (
-        <section
-          className="material-interlude"
-          data-nav-tone="dark"
-          aria-label="A study in light and material"
-        >
-          <Media media={interlude} sizes="100vw" />
-          <div>
-            <span className="eyebrow">
-              {hasDemonstrations
-                ? "An exploration, not a commission"
-                : "A study in light and material"}
-            </span>
-            <p>
-              {home.interludeTitle}
-              <br />
-              <em>{home.interludeEmphasis}</em>
-            </p>
-            <span>
-              {interlude.credit.includes("AI-generated")
-                ? "AI-generated demonstration imagery"
-                : interlude.credit}
-            </span>
-          </div>
-        </section>
+      {!workOnly && <Practice projects={projects} />}
+      <StudioQuestions image={home.aboutImage ?? featured?.hero} />
+      {(!workOnly || reference) && (
+        <Contact
+          reference={reference ?? urlReference}
+          onClearReference={() => setReference("")}
+          projects={projects}
+        />
       )}
-      <section
-        id="about"
-        className="about-section section-anchor"
-        aria-labelledby="about-title"
-      >
-        <div className="about-art">
-          {aboutImage && <Media media={aboutImage} />}
-          <div className="about-art-caption">
-            <span>Form, material, possibility.</span>
-            <span>
-              {aboutImage?.credit.includes("AI-generated")
-                ? "AI-generated demonstration image"
-                : aboutImage?.credit}
-            </span>
-          </div>
-          <BrandMark className="about-mark" />
-        </div>
-        <div className="about-copy" data-arrival>
-          <span className="eyebrow section-index">02 / A point of view</span>
-          <h2 id="about-title">
-            {home.aboutTitle}
-            <br />
-            <em>{home.aboutEmphasis}</em>
-          </h2>
-          <p className="about-lead">{profile.introduction}</p>
-          <p>{profile.body}</p>
-          <div className="designer-line">
-            <span className="designer-monogram">D.</span>
-            <div>
-              <strong>{brand.designer}</strong>
-              <span>{brand.title}</span>
-            </div>
-          </div>
-          <p className="profile-note">{profile.note}</p>
-        </div>
-      </section>
-      <section
-        id="approach"
-        className="approach-section section-anchor"
-        aria-labelledby="approach-title"
-      >
-        <div className="section-heading" data-arrival>
-          <div>
-            <span className="eyebrow section-index">
-              03 / The way of working
-            </span>
-            <h2 id="approach-title">
-              {home.approachTitle}
-              <br />
-              <em>{home.approachEmphasis}</em>
-            </h2>
-          </div>
-          <p>{home.approachDescription}</p>
-        </div>
-        <div className="approach-grid">
-          {approach.map((item) => (
-            <article key={item.number} data-arrival>
-              <span className="approach-number">{item.number}</span>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </article>
-          ))}
-        </div>
-        <div className="capabilities" id="services">
-          <h3 className="services-heading">Design services</h3>
-          {capabilities.map((item) => (
-            <div key={item.title}>
-              <h4>{item.title}</h4>
-              <p>{item.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <Contact
-        reference={reference ?? urlReference}
-        onClearReference={() => setReference("")}
-        projects={projects}
-      />
       {selected && (
         <Dialog
           titleId="project-title"

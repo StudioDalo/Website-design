@@ -15,6 +15,13 @@ const sans = localFont({
   display: "swap",
   weight: "200 800",
 });
+const editorial = localFont({
+  src: "../assets/fonts/InterVariable.woff2",
+  variable: "--font-editorial",
+  display: "swap",
+  preload: false,
+  weight: "100 900",
+});
 const serif = localFont({
   src: [
     {
@@ -54,13 +61,13 @@ export default async function RootLayout({
       data-body-font={settings.appearance.bodyFont}
       data-heading-font={settings.appearance.headingFont}
       data-text-size={settings.appearance.textSize}
-      className={`${sans.variable} ${serif.variable}`}
+      className={`${sans.variable} ${serif.variable} ${editorial.variable}`}
     >
       <body id="top">
         <SiteProvider settings={settings}>
-          <Header />
+          <Header count={projects.length} />
           {children}
-          <Footer demonstration={projects.some((p) => p.placeholder)} />
+          <Footer images={projects.filter(p => !p.placeholder).slice(0, 4).map(p => p.hero)} demonstration={projects.some(p => p.placeholder)} />
         </SiteProvider>
       </body>
     </html>

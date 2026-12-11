@@ -171,7 +171,7 @@ export function ProjectStory({
               key={project.hero.src}
               media={project.hero}
               priority
-              sizes="(max-width: 767px) 100vw, 55vw"
+              sizes={compact ? "(max-width: 767px) 100vw, 55vw" : "100vw"}
             />
             <span className="enlarge-label">
               <Icon name="expand" />
