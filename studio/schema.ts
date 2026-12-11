@@ -601,6 +601,27 @@ export const siteSettings = defineType({
       "about",
     ),
     defineField({
+      name: "experience",
+      title: "Selected experience",
+      type: "array",
+      group: "about",
+      description: "Add up to four credited projects. A published list replaces the built-in selection. Use images cleared for public use.",
+      validation: (rule) => rule.max(4),
+      of: [defineField({
+        name: "experienceEntry",
+        type: "object",
+        fields: [
+          defineField({ ...string("title", "Project title"), validation: (rule) => rule.required() }),
+          defineField({ ...string("sector", "Sector"), validation: (rule) => rule.required() }),
+          defineField({ ...string("location", "Location"), validation: (rule) => rule.required() }),
+          defineField({ ...prose("contribution", "Your contribution"), validation: (rule) => rule.required() }),
+          string("projectCredit", "Project credit", "Name the practice, team or client as appropriate."),
+          defineField({ name: "image", title: "Project image", type: "mediaItem", validation: (rule) => rule.custom(stillImageValidation) }),
+        ],
+        preview: { select: { title: "title", subtitle: "sector", media: "image.image" } },
+      })],
+    }),
+    defineField({
       name: "questions",
       title: "Common questions",
       type: "array",

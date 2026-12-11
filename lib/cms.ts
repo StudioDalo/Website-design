@@ -204,6 +204,25 @@ export function settingsFromCms(
   const years = record(s.profile).yearsOfExperience;
   if (typeof years === "number" && Number.isInteger(years) && years > 0)
     result.profile.yearsOfExperience = years;
+  if (Array.isArray(s.experience)) {
+    result.experience = s.experience.slice(0, 4).map((value) => {
+      const entry = record(value);
+      return {
+        title: requiredText(entry.title, "experience project title"),
+        sector: requiredText(entry.sector, "experience project sector"),
+        location: requiredText(entry.location, "experience project location"),
+        contribution: requiredText(entry.contribution, "experience project contribution"),
+        projectCredit: text(entry.projectCredit).trim(),
+        image: entry.image ? stillImageFromCms(entry.image) : undefined,
+      };
+    });
+  }
+  if (
+    result.experience.length &&
+    result.profile.note === "Profile in progress. Confirmed biography and project experience will be added with the first collection of work."
+  ) {
+    result.profile.note = "";
+  }
   if (result.labels.work.trim().toLowerCase() === "work" || !result.labels.work.trim())
     result.labels.work = defaultSettings.labels.work;
   if (Array.isArray(s.questions)) {
@@ -277,7 +296,7 @@ const mediaProjection = `type,alt,caption,credit,"src":select(type == "video" =>
 export const contentQuery = `{
 "projects":*[_type == "project" && approved == true && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{_id,title,"slug":slug.current,discipline,sector,year,location,status,introduction,overview,challenge,approach,outcome,role,contribution,practice,collaborators,featuredOrder,approved,placeholder,tags,coverLabel,seo{title,description,image{${mediaProjection}}},hero{${mediaProjection}},gallery[]{${mediaProjection}}},
 "articles":*[_type == "article" && !(_id in path("drafts.**")) && !(_id in path("versions.**")) && dateTime(publishedAt) <= dateTime(now())] | order(publishedAt desc, _id asc){title,"slug":slug.current,summary,body,publishedAt,cover{${mediaProjection}}},
-"settings":*[_type == "siteSettings" && _id == "siteSettings"][0]{brand,profile,questions[]{question,answer},approach,capabilities,appearance,labels,logos{light{${mediaProjection}},dark{${mediaProjection}},icon{${mediaProjection}}},seo{title,description,image{${mediaProjection}}},hero{mode,images[]{_type,_ref,${mediaProjection}},video{${mediaProjection}}},home{heroEyebrow,heroIntro,heroIntroEmphasis,heroStatement,heroStatementEmphasis,heroDescription,introEyebrow,introTitle,introEmphasis,collectionTitle,collectionEmphasis,collectionDescription,aboutTitle,aboutEmphasis,approachTitle,approachEmphasis,approachDescription,contactTitle,contactEmphasis,contactDescription,interludeTitle,interludeEmphasis,aboutImage{${mediaProjection}},interludeImage{${mediaProjection}}}}
+"settings":*[_type == "siteSettings" && _id == "siteSettings"][0]{brand,profile,experience[]{title,sector,location,contribution,projectCredit,image{${mediaProjection}}},questions[]{question,answer},approach,capabilities,appearance,labels,logos{light{${mediaProjection}},dark{${mediaProjection}},icon{${mediaProjection}}},seo{title,description,image{${mediaProjection}}},hero{mode,images[]{_type,_ref,${mediaProjection}},video{${mediaProjection}}},home{heroEyebrow,heroIntro,heroIntroEmphasis,heroStatement,heroStatementEmphasis,heroDescription,introEyebrow,introTitle,introEmphasis,collectionTitle,collectionEmphasis,collectionDescription,aboutTitle,aboutEmphasis,approachTitle,approachEmphasis,approachDescription,contactTitle,contactEmphasis,contactDescription,interludeTitle,interludeEmphasis,aboutImage{${mediaProjection}},interludeImage{${mediaProjection}}}}
 }`;
 
 function articlesFromCms(values: unknown): Article[] {

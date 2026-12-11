@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useQuietMotion } from "./motion-preference";
 import { useSite } from "./site-provider";
 import { Media } from "./media";
 import { BrandMark } from "./brand-mark";
 import { RevealText } from "./editorial-motion";
 import type { Project } from "@/lib/types";
-export function Practice({ projects }: { projects: Project[] }) {
+export function Practice({ projects, children }: { projects: Project[]; children?: ReactNode }) {
   const { home, brand, profile, approach, capabilities } = useSite();
 
   const process = useRef<HTMLDivElement>(null);
@@ -112,9 +112,10 @@ export function Practice({ projects }: { projects: Project[] }) {
               <span>{brand.title}</span>
             </div>
           </div>
-          <p className="profile-note">{profile.note}</p>
+          {profile.note && <p className="profile-note">{profile.note}</p>}
         </div>
       </section>
+      {children}
       <section
         id="approach"
         data-nav-tone="dark"

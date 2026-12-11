@@ -1,6 +1,7 @@
 import { StudioQuestions } from "@/components/studio-questions";
 import Link from "next/link";
 import { Practice } from "@/components/practice";
+import { SelectedExperience } from "@/components/selected-experience";
 import { Media } from "@/components/media";
 import { getContent } from "@/lib/content";
 export const metadata = {
@@ -22,7 +23,9 @@ export default async function AboutPage() {
           <p>{settings.brand.description}</p>
         </div>
       </header>
-      <Practice projects={projects} />
+      <Practice projects={projects}>
+        <SelectedExperience entries={settings.experience} years={settings.profile.yearsOfExperience} />
+      </Practice>
       {projects.some((p) => !p.placeholder) && (
         <section
           className="practice-gallery"

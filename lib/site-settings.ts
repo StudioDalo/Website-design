@@ -1,9 +1,11 @@
 import { brand, profile, approach, capabilities } from "./settings";
+import { selectedExperience } from "./experience";
 import type { Media } from "./types";
 
 export const defaultSettings = {
   brand,
   profile,
+  experience: selectedExperience,
   questions: undefined as { question: string; answer: string }[] | undefined,
   approach,
   capabilities,

@@ -17,7 +17,7 @@ export const profile = {
   yearsOfExperience: 20,
   introduction: "A considered way of seeing. A thoughtful way of making.",
   body: `${brand.name} is a space for architecture, interiors and wider design by Darlington. This portfolio is being shaped around the work, the thinking behind it, and the details that make a difference.`,
-  note: "Profile in progress. Confirmed biography and project experience will be added with the first collection of work.",
+  note: "",
 };
 export const approach = [
   {

@@ -72,6 +72,24 @@ test("the automatic hero keeps the first, second and sixth available project cov
   assert.deepEqual(automaticHeroProjects([]), []);
 });
 
+test("older website settings retain the four credited projects and a published selection can replace them", () => {
+  assert.equal(settingsFromCms({}).experience.length, 4);
+  const entry = {
+    title: "A project from Sanity",
+    sector: "Residential",
+    location: "London",
+    contribution: "Developed the entrance and external detailing.",
+    projectCredit: "Technical Designer · Example Practice",
+    image: media,
+  };
+  const { experience } = settingsFromCms({ experience: [entry] });
+  assert.equal(experience.length, 1);
+  assert.equal(experience[0].projectCredit, entry.projectCredit);
+  assert.equal(experience[0].image?.src, media.src);
+  assert.deepEqual(settingsFromCms({ experience: [] }).experience, []);
+  assert.equal(settingsFromCms({ profile: { note: "Edited biography note" } }).profile.note, "Edited biography note");
+});
+
 test("published hero references follow project covers in editor order alongside uploaded stills", async () => {
   const reference = (_ref: string) => ({ _type: "reference", _ref });
   const second = {

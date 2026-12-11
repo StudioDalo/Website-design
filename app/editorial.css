@@ -438,6 +438,51 @@ html .site-header .menu-button { display: inline-grid; place-items: center; widt
 .about-section { padding-block: var(--section-space); gap: clamp(1.5rem,4vw,3.5rem); }
 #about-title { font-size: clamp(3rem, 6vw, 6rem); }
 .about-art > .media { aspect-ratio: 4/5 !important; }
+.selected-experience {
+  padding: 0 var(--editorial-edge) var(--section-space);
+  background: var(--studio-cream);
+  color: #151515;
+}
+.experience-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 4rem);
+  align-items: end;
+  border-top: 1px solid #17171033;
+  padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+.experience-heading h2 {
+  margin: 0;
+  max-inline-size: 14ch;
+  font: 400 var(--display-size)/1 var(--sans);
+  letter-spacing: -.065em;
+}
+.experience-heading p { margin: 0; max-inline-size: 36ch; }
+.experience-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4rem) clamp(1.125rem, 2.5vw, 2.5rem);
+}
+.experience-project { overflow-wrap: anywhere; }
+.experience-project figure { margin: 0 0 1.25rem; }
+.experience-project .media { aspect-ratio: 16/10 !important; }
+.experience-project figcaption {
+  margin-top: .4rem;
+  color: #514f45;
+  font-size: 1rem;
+}
+.experience-project h3 {
+  font: 400 clamp(1.75rem, 3.15vw, 3.25rem)/1.05 var(--sans);
+  letter-spacing: -.055em;
+  margin: .45rem 0 .65rem;
+}
+.experience-project p { margin-block: 0; max-inline-size: 58ch; }
+.experience-project :is(.experience-sector,.experience-credit) { color: #514f45; }
+.experience-project .experience-sector span { margin-inline: .2em; }
+.experience-project .experience-credit { margin-top: .65rem; }
+@media (max-width: 639px) {
+  .experience-heading, .experience-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .approach-section { padding-block: var(--section-space) clamp(2rem,4vw,3.5rem); background: var(--studio-coal); color: white; --line: #ffffff40; --muted: #d4d4d4; }
 .service-list { margin-bottom: clamp(2rem,5vw,4rem); }
 .service-list > h2 { max-width: 10ch; margin-bottom: clamp(1.5rem,3vw,2.5rem); }
