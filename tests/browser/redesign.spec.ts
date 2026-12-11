@@ -81,7 +81,8 @@ test("reduced motion collapses the scroll scene and leaves the portfolio directl
   const hero = page.locator(".cinema-hero");
   await expect(hero).toHaveAttribute("data-static", "true");
   const size = await hero.boundingBox();
-  expect(size?.height).toBeLessThanOrEqual(950);
+  const viewportHeight = await page.evaluate(() => window.innerHeight);
+  expect(size?.height).toBeLessThanOrEqual(viewportHeight);
   await expect(hero.locator("circle")).toHaveAttribute("r", "0.00");
   await expect(
     page.getByRole("button", { name: "Pause image reel", exact: true }),
