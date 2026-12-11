@@ -118,10 +118,14 @@ export function Header({ count }: { count: number }) {
               <Link
                 key={href}
                 href={href}
-                aria-current={pathname === href ? "page" : undefined}
+                aria-current={
+                  pathname.replace(/\/$/, "") === href.replace(/\/$/, "")
+                    ? "page"
+                    : undefined
+                }
                 onClick={() => setMenu(false)}
               >
-                <RollingLabel text={label} />
+                <span className="menu-link-label">{label}</span>
               </Link>
             ))}
           </nav>

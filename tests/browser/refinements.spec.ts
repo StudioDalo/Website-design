@@ -145,6 +145,37 @@ test("the approved Instagram profile is linked from the footer and mobile menu",
   ).toHaveAttribute("href", expected);
 });
 
+test("drawer links draw an underline without moving the label", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/about/");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const menu = page.getByRole("dialog");
+  const about = menu.getByRole("link", { name: "About", exact: true });
+  const project = menu.getByRole("link", { name: "Project", exact: true });
+  const label = project.locator(".menu-link-label");
+  const line = () => label.evaluate(node =>
+    new DOMMatrixReadOnly(getComputedStyle(node, "::after").transform).a,
+  );
+
+  await expect(about).toHaveAttribute("aria-current", "page");
+  await menu.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
+  await expect.poll(line).toBe(0);
+  const before = await label.boundingBox();
+  await project.hover();
+  await expect.poll(line).toBe(1);
+  expect(await label.boundingBox()).toEqual(before);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(0, 0);
+  await menu.getByRole("button", { name: "Close navigation" }).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(project).toBeFocused();
+  expect(await line()).toBe(1);
+  await expect(label).toHaveCSS("transform", "none");
+});
+
 test("the header follows scroll direction and returns on keyboard focus", async ({ page }) => {
   await page.goto("/");
   const header = page.locator(".site-header");

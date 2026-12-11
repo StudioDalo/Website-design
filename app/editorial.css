@@ -335,26 +335,55 @@ html .site-header .menu-button { display: inline-grid; place-items: center; widt
 .menu-dialog nav {
   display: grid;
   justify-items: start;
-  margin: auto 0 0;
-  padding: 1rem var(--menu-edge) 0;
+  row-gap: clamp(.4rem, 2dvh, 1.35rem);
+  margin-block: auto;
+  padding: clamp(1rem, 4dvh, 2.5rem) var(--menu-edge);
 }
 .menu-dialog nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  max-width: 100%;
   color: inherit;
-  font: 500 clamp(1.75rem, 2.8vw, 3.25rem)/1 var(--sans);
+  font: 500 clamp(1.85rem, 3vw, 3.35rem)/1.08 var(--sans);
   letter-spacing: -.055em;
   text-transform: uppercase;
+  text-decoration: none;
 }
-.menu-dialog nav a[aria-current="page"], .menu-dialog nav a:hover { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }
+.menu-link-label {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.menu-link-label::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -.08em;
+  height: max(2px, .055em);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.menu-dialog nav a:focus-visible .menu-link-label::after,
+.menu-dialog nav:not(:has(a:focus-visible)) a[aria-current="page"] .menu-link-label::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .menu-dialog nav a:hover .menu-link-label::after { transform: scaleX(1); }
+  .menu-dialog nav:has(a:hover) a[aria-current="page"]:not(:hover, :focus-visible) .menu-link-label::after {
+    transform: scaleX(0);
+  }
+}
 .menu-contacts, .footer-socials { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem clamp(.9rem, 2vw, 2rem); }
-.menu-contacts { padding-inline: var(--menu-edge); margin-top: clamp(1.25rem, 5dvh, 4rem); color: #514f45; }
+.menu-contacts { padding-inline: var(--menu-edge); color: #514f45; }
 .menu-contacts a, .footer-socials a { overflow-wrap: anywhere; }
 .menu-contacts a { display: inline-flex; align-items: center; gap: .35em; }
 .menu-contacts svg { width: 1em; height: 1em; flex: none; }
 @media (prefers-reduced-motion:no-preference) {
   .menu-dialog[open] { animation: drawer-arrives .35s ease-out; }
+  .menu-link-label::after { transition: transform .26s cubic-bezier(.2,.7,.3,1); }
   @keyframes drawer-arrives { from { transform: translateX(100%); } }
 }
 
