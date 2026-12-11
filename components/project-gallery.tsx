@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Media as MediaType } from "@/lib/types";
+import { sizedImageUrl } from "@/lib/media-url";
 import { Dialog } from "./dialog";
 import { Media } from "./media";
 import { Icon } from "./icons";
@@ -174,26 +175,31 @@ export function ProjectGallery({
             className="gallery-thumbnails"
             aria-label="Choose a project image"
           >
-            {items.map((media, i) => (
-              <button
-                key={media.src}
-                aria-label={`View ${media.type === "video" ? "film" : "image"} ${i + 1}: ${media.alt}`}
-                aria-pressed={i === index}
-                onClick={() => {
-                  setPlaying(false);
-                  setIndex(i);
-                }}
-              >
-                <Image
-                  src={media.type === "video" ? media.poster! : media.src}
-                  alt=""
-                  width={100}
-                  height={70}
-                  sizes="100px"
-                />
-                {media.type === "video" && <span>Film</span>}
-              </button>
-            ))}
+            {items.map((media, i) => {
+              const source = media.type === "video" ? media.poster! : media.src;
+              const thumbnail = sizedImageUrl(source, 240);
+              return (
+                <button
+                  key={media.src}
+                  aria-label={`View ${media.type === "video" ? "film" : "image"} ${i + 1}: ${media.alt}`}
+                  aria-pressed={i === index}
+                  onClick={() => {
+                    setPlaying(false);
+                    setIndex(i);
+                  }}
+                >
+                  <Image
+                    src={thumbnail}
+                    unoptimized={thumbnail !== source}
+                    alt=""
+                    width={100}
+                    height={70}
+                    sizes="100px"
+                  />
+                  {media.type === "video" && <span>Film</span>}
+                </button>
+              );
+            })}
           </div>
           <div className="gallery-controls">
             <button
