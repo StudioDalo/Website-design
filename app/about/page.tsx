@@ -32,12 +32,16 @@ export default async function AboutPage() {
           <div>
             {projects
               .filter((p) => !p.placeholder)
-              .slice(0, 5)
-              .map((project) => (
+              .slice(0, 6)
+              .map((project, index) => (
                 <Link key={project.id} href={`/work/${project.slug}/`}>
                   <Media
                     media={project.hero}
-                    sizes="(max-width:809px) 100vw, 50vw"
+                    sizes={
+                      index === 0
+                        ? "(max-width:809px) 100vw, 66vw"
+                        : "(max-width:809px) 50vw, 33vw"
+                    }
                   />
                   <span>{project.title} ↗</span>
                 </Link>

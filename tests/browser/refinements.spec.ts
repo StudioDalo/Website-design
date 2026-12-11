@@ -114,22 +114,18 @@ test("reel cadence survives continuous scrolling and holds when the caption arri
   );
 });
 
-test("project sheet is contained on desktop and closes with focus restored", async ({
-  page,
-}) => {
+test("back and forward navigate between the collection and the full project page", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#work");
   const card = page.locator(".project-card").first();
   await card.click();
-  const dialog = page.getByRole("dialog");
-  const bounds = await dialog.boundingBox();
-  expect(bounds!.width).toBeLessThanOrEqual(1160);
-  expect(bounds!.height).toBeLessThanOrEqual(852);
-  await page
-    .getByRole("button", { name: "Close project", exact: true })
-    .click();
-  await expect(dialog).toHaveCount(0);
-  await expect(card).toBeFocused();
+  await expect(page.locator(".project-page")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/#work$/);
+  await expect(card).toBeAttached();
+  await page.goForward();
+  await expect(page.locator(".project-page")).toBeVisible();
 });
 
 test("the approved Instagram profile is linked from the footer and mobile menu", async ({

@@ -57,17 +57,17 @@ for (const width of [320, 390, 768, 1440]) {
       ),
     ).toBeTruthy();
     await page.locator(".index-row").first().click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    expect(await smallText(page, ".project-dialog")).toEqual([]);
+    await expect(page.locator(".project-page")).toBeVisible();
+    expect(await smallText(page, ".project-page")).toEqual([]);
     const storySizes = await page
-      .locator(".project-dialog .story-lead, .project-dialog .story-prose p")
+      .locator(".project-page .story-lead, .project-page .story-prose p")
       .evaluateAll((nodes) =>
         nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)),
       );
     expect(storySizes.every((size) => size >= 18 && size <= 20)).toBeTruthy();
     expect(
       await page
-        .locator(".project-dialog")
+        .locator(".project-page")
         .evaluate((node) => node.scrollWidth <= node.clientWidth),
     ).toBeTruthy();
   });
@@ -88,13 +88,13 @@ test("200% text enlargement preserves navigation, project access and readable co
     ),
   ).toBeTruthy();
   await page.locator(".project-card").first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".project-page")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Close project", exact: true }),
+    page.getByRole("link", { name: "All projects", exact: true }),
   ).toBeInViewport();
   expect(
     await page
-      .locator(".project-dialog")
+      .locator(".project-page")
       .evaluate((node) => node.scrollWidth <= node.clientWidth),
   ).toBeTruthy();
 });

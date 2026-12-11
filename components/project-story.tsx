@@ -2,25 +2,21 @@
 import Link from "next/link";
 import { useSite } from "./site-provider";
 import { useState } from "react";
-import type { Project } from "@/lib/types";
+import type { Media as MediaAsset, Project } from "@/lib/types";
 import { projectGallery } from "@/lib/gallery";
 import { Media } from "./media";
 import { Icon } from "./icons";
 import { ProjectGallery } from "./project-gallery";
+import { RevealText } from "./editorial-motion";
+import { useSectionArrivals } from "./section-arrivals";
 export function ProjectStory({
   project,
   previous,
   next,
-  onNavigate,
-  onDiscuss,
-  compact = false,
 }: {
   project: Project;
   previous: Project | null;
   next: Project | null;
-  onNavigate?: (p: Project) => void;
-  onDiscuss?: (p: Project) => void;
-  compact?: boolean;
 }) {
   const { brand, labels } = useSite();
   const displayTitle = project.placeholder
@@ -30,6 +26,9 @@ export function ProjectStory({
     ? project.title.match(/Placeholder \d+$/)?.[0]
     : undefined;
   const gallery = projectGallery(project);
+  const featured = gallery[1]?.type === "image" ? gallery[1] : undefined;
+  const gridStart = featured ? 2 : 1;
+  useSectionArrivals();
   const [zoom, setZoom] = useState<number | null>(null);
   const [shareFeedback, setShareFeedback] = useState("");
   async function share() {
@@ -61,19 +60,6 @@ export function ProjectStory({
       <Link
         href={`/work/${p.slug}`}
         className={`project-neighbor ${direction}`}
-        onClick={(e) => {
-          if (
-            onNavigate &&
-            !e.metaKey &&
-            !e.ctrlKey &&
-            !e.shiftKey &&
-            e.button === 0
-          ) {
-            e.preventDefault();
-            setShareFeedback("");
-            onNavigate(p);
-          }
-        }}
       >
         <span className="eyebrow">
           {direction === "previous" ? (
@@ -90,77 +76,29 @@ export function ProjectStory({
       </Link>
     );
   return (
-    <article className={`project-story ${compact ? "compact" : ""}`}>
+    <article className="project-story">
       <div className="story-opening">
         <div className="story-intro">
-          <div className="eyebrow">
-            <span>{project.discipline}</span>
-            <span className="tiny-dot" />
-            {project.sector}
-          </div>
           <span className="story-slot">
             {slot ? `Demonstration / ${slot}` : project.status}
           </span>
           <h1 id="project-title" tabIndex={-1} aria-label={project.title}>
-            {displayTitle}
+            <RevealText text={displayTitle} />
           </h1>
           <p className="story-lead">{project.introduction}</p>
-          <div className="story-meta">
-            <span>
-              {project.placeholder
-                ? "Demonstration slot"
-                : project.status || "Project study"}
-            </span>
-            {project.year && <span>{project.year}</span>}
-            {project.location && <span>{project.location}</span>}
-            <button className="text-button" onClick={share}>
-              Share project <Icon name="share" />
-            </button>
-          </div>
-          <dl className="story-facts">
-            <div>
-              <dt>Field</dt>
-              <dd>{project.discipline}</dd>
-            </div>
-            <div>
-              <dt>Sector</dt>
-              <dd>{project.sector}</dd>
-            </div>
-            {project.year && (
-              <div>
-                <dt>Year</dt>
-                <dd>{project.year}</dd>
-              </div>
-            )}
-            {(project.role || project.placeholder) && (
-              <div>
-                <dt>Role</dt>
-                <dd>{project.role || "Add confirmed role"}</dd>
-              </div>
-            )}
-            {(project.practice || project.placeholder) && (
-              <div>
-                <dt>Practice</dt>
-                <dd>{project.practice || "Add confirmed context"}</dd>
-              </div>
-            )}
-          </dl>
-          <Link
-            className="story-enquiry text-button"
-            href={`/?project=${encodeURIComponent(project.slug)}#contact`}
-            onClick={(e) => {
-              if (onDiscuss) {
-                e.preventDefault();
-                onDiscuss(project);
-              }
-            }}
-          >
-            {labels.startConversation} <Icon />
-          </Link>
-          <p role="status" className="share-feedback">
-            {shareFeedback}
-          </p>
         </div>
+        <div className="story-meta">
+          <span>
+            {project.discipline} · {project.sector}
+            {project.year && ` · ${project.year}`}
+          </span>
+          <button className="text-button" onClick={share}>
+            Share project <Icon name="share" />
+          </button>
+        </div>
+        <p role="status" className="share-feedback">
+          {shareFeedback}
+        </p>
         <figure className="story-hero">
           <button
             className="hero-enlarge-button"
@@ -171,7 +109,7 @@ export function ProjectStory({
               key={project.hero.src}
               media={project.hero}
               priority
-              sizes={compact ? "(max-width: 767px) 100vw, 55vw" : "100vw"}
+              sizes="100vw"
             />
             <span className="enlarge-label">
               <Icon name="expand" />
@@ -181,6 +119,74 @@ export function ProjectStory({
           <figcaption>{project.hero.caption}</figcaption>
         </figure>
       </div>
+      <dl className="story-facts">
+        <div>
+          <dt>Field</dt>
+          <dd>{project.discipline}</dd>
+        </div>
+        <div>
+          <dt>Sector</dt>
+          <dd>{project.sector}</dd>
+        </div>
+        {project.year && (
+          <div>
+            <dt>Year</dt>
+            <dd>{project.year}</dd>
+          </div>
+        )}
+        {project.location && (
+          <div>
+            <dt>Location</dt>
+            <dd>{project.location}</dd>
+          </div>
+        )}
+        {(project.role || project.placeholder) && (
+          <div>
+            <dt>Role</dt>
+            <dd>{project.role || "Add confirmed role"}</dd>
+          </div>
+        )}
+        {(project.practice || project.placeholder) && (
+          <div>
+            <dt>Practice</dt>
+            <dd>{project.practice || "Add confirmed context"}</dd>
+          </div>
+        )}
+      </dl>
+      {project.overview && (
+        <StorySection title="Overview" body={project.overview} />
+      )}
+      {featured && (
+        <StoryFigure asset={featured} wide onEnlarge={() => setZoom(1)} />
+      )}
+      {project.challenge && (
+        <StorySection title="The challenge" body={project.challenge} />
+      )}
+      {project.approach && (
+        <StorySection title="Design vision" body={project.approach} />
+      )}
+      {gallery.length > gridStart && (
+        <section
+          className="story-gallery-section"
+          aria-labelledby="story-gallery-title"
+        >
+          <h2 id="story-gallery-title">
+            <RevealText text="Project gallery" />
+          </h2>
+          <div className="story-gallery">
+            {gallery.slice(gridStart).map((asset, index) => (
+              <StoryFigure
+                key={asset.src}
+                asset={asset}
+                onEnlarge={() => setZoom(gridStart + index)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      {project.outcome && (
+        <StorySection title="Project outcome" body={project.outcome} />
+      )}
       <div className="story-content">
         <aside className="project-credits">
           <span className="eyebrow">Role & attribution</span>
@@ -224,50 +230,6 @@ export function ProjectStory({
             </p>
           )}
         </aside>
-        <div className="story-prose">
-          {[
-            ["The overview", project.overview],
-            ["The challenge", project.challenge],
-            ["The approach", project.approach],
-            ["The outcome", project.outcome],
-          ].map(
-            ([heading, body]) =>
-              body && (
-                <section key={heading}>
-                  <h2>{heading}</h2>
-                  <p>{body}</p>
-                </section>
-              ),
-          )}
-        </div>
-      </div>
-      <div className="story-gallery">
-        {gallery.slice(1).map((media, i) => (
-          <figure
-            key={`${media.src}-${i}`}
-            className={media.type === "drawing" ? "drawing-figure" : ""}
-          >
-            {media.type === "video" ? (
-              <Media media={media} contain />
-            ) : (
-              <button
-                className="enlarge-button"
-                aria-label={`Enlarge ${media.type === "drawing" ? "drawing" : "image"}: ${media.alt}`}
-                onClick={() => setZoom(i + 1)}
-              >
-                <Media media={media} contain />
-                <span className="enlarge-label">
-                  <Icon name="expand" />
-                  {media.type === "drawing" ? "View drawing" : "View image"}
-                </span>
-              </button>
-            )}
-            <figcaption>
-              {media.caption}
-              <span>{media.credit}</span>
-            </figcaption>
-          </figure>
-        ))}
       </div>
       <div className="story-conversation">
         <span className="eyebrow">A starting point for a conversation</span>
@@ -275,12 +237,6 @@ export function ProjectStory({
         <Link
           className="button button-dark"
           href={`/?project=${encodeURIComponent(project.slug)}#contact`}
-          onClick={(e) => {
-            if (onDiscuss) {
-              e.preventDefault();
-              onDiscuss(project);
-            }
-          }}
         >
           {labels.discussProject} <Icon />
         </Link>
@@ -302,5 +258,62 @@ export function ProjectStory({
         />
       )}
     </article>
+  );
+}
+
+function StorySection({ title, body }: { title: string; body: string }) {
+  return (
+    <section className="story-prose">
+      <h2>
+        <RevealText text={title} />
+      </h2>
+      <p data-arrival>{body}</p>
+    </section>
+  );
+}
+
+function StoryFigure({
+  asset,
+  wide = false,
+  onEnlarge,
+}: {
+  asset: MediaAsset;
+  wide?: boolean;
+  onEnlarge: () => void;
+}) {
+  const drawing = asset.type === "drawing";
+  return (
+    <figure
+      className={
+        wide ? "story-feature" : drawing ? "drawing-figure" : undefined
+      }
+      data-arrival
+    >
+      {asset.type === "video" ? (
+        <Media media={asset} contain />
+      ) : (
+        <button
+          className="enlarge-button"
+          aria-label={`Enlarge ${drawing ? "drawing" : "image"}: ${asset.alt}`}
+          onClick={onEnlarge}
+        >
+          <Media
+            media={asset}
+            contain={drawing}
+            sizes={wide ? "100vw" : "(max-width: 809px) 100vw, 50vw"}
+          />
+          <span className="enlarge-label">
+            <Icon name="expand" />
+            {drawing ? "View drawing" : "View image"}
+          </span>
+        </button>
+      )}
+      {(asset.caption || asset.credit) && (
+        <figcaption>
+          {asset.caption}
+          {asset.credit && <span>{asset.credit}</span>}
+        </figcaption>
+      )}
+    </figure>
   );
 }

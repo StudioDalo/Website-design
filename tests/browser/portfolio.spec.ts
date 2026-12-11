@@ -5,7 +5,8 @@ async function work(page: Page) {
 }
 async function openFirst(page: Page) {
   await page.locator(".project-card").first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".project-page")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
 test("collection filters, counts, search, reset, empty state and view parity", async ({
@@ -55,60 +56,26 @@ test("invalid persisted preference is safe and blocked storage is usable", async
   await expect(page.locator(".index-row")).toHaveCount(8);
 });
 
-test("overlay, filtered neighbors, focus, drawing, Escape, history and project enquiry", async ({
-  page,
-}) => {
+test("a keyboard-activated card opens a full project page with zoom and enquiry", async ({ page }) => {
   await work(page);
   await page.getByRole("button", { name: /^Design/ }).click();
   const firstCard = page.locator(".project-card").first();
-  await firstCard.focus();
   await firstCard.press("Enter");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toHaveCount(1);
-  await expect(page.locator(".site-header")).toHaveAttribute("inert", "");
-  await expect(page.locator("#work")).toHaveAttribute("inert", "");
   await expect(page).toHaveURL(/work\/material-dialogue/);
-  await expect(dialog.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     "Material dialogue — Placeholder 04",
   );
-  // Native modal focus must never escape to background content.
-  for (let i = 0; i < 15; i++) {
-    await page.keyboard.press("Tab");
-    expect(
-      await page.evaluate(() => !!document.activeElement?.closest("dialog")),
-    ).toBeTruthy();
-  }
-  await dialog.getByRole("button", { name: /^Enlarge drawing/ }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(2);
-  await expect(
-    page.getByRole("heading", { name: "Drawing — uncropped view" }),
-  ).toBeVisible();
-  await expect(page.locator(".zoom-dialog .gallery-stage img")).toHaveCSS(
-    "object-fit",
-    "contain",
-  );
-  await page.keyboard.press("Escape");
+  const drawing = page.getByRole("button", { name: /^Enlarge drawing/ });
+  await drawing.click();
   await expect(page.getByRole("dialog")).toHaveCount(1);
-  await dialog.getByRole("link", { name: /Next project/ }).click();
-  await expect(dialog.getByRole("heading", { level: 1 })).toHaveAccessibleName(
-    "Studies in form — Placeholder 08",
-  );
+  await expect(page.getByRole("heading", { name: "Drawing — uncropped view" })).toBeVisible();
+  await expect(page.locator(".zoom-dialog .gallery-stage img")).toHaveCSS("object-fit", "contain");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(firstCard).toBeFocused();
-  await page.goForward();
-  await expect(page.getByRole("dialog")).toHaveCount(1);
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Studies in form — Placeholder 08",
-    }),
-  ).toBeVisible();
+  await expect(drawing).toBeFocused();
   await page.getByRole("link", { name: "Discuss a similar project" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.locator(".project-reference")).toContainText(
-    "Studies in form — Placeholder 08",
-  );
+  await expect(page.locator(".project-reference")).toContainText("Material dialogue — Placeholder 04");
   await expect(page.locator("#contact-title")).toBeInViewport();
 });
 
@@ -262,7 +229,7 @@ for (const [width, height] of [
   [1024, 768],
   [1440, 900],
 ]) {
-  test(`responsive ${width}×${height}: no overflow, navigation, project and close controls`, async ({
+  test(`responsive ${width}×${height}: no overflow, navigation and project pages`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -294,24 +261,12 @@ for (const [width, height] of [
         .click();
     await expect(page.locator("#work-title")).toBeInViewport();
     await openFirst(page);
-    await expect(
-      page.getByRole("button", { name: "Close project", exact: true }),
-    ).toBeInViewport();
-    expect(
-      await page
-        .getByRole("dialog")
-        .evaluate((el) => el.scrollWidth <= el.clientWidth),
-    ).toBeTruthy();
+    await expect(page.getByRole("link", { name: "All projects" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
     await page.getByRole("link", { name: /Next project/ }).click();
-    await expect(
-      page.getByRole("dialog").getByRole("heading", { level: 1 }),
-    ).toHaveAccessibleName("Quiet room — Placeholder 02");
-    await expect(
-      page.getByRole("button", { name: "Close project", exact: true }),
-    ).toBeInViewport();
-    await page
-      .getByRole("button", { name: "Close project", exact: true })
-      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Quiet room — Placeholder 02");
+    await page.getByRole("link", { name: "All projects" }).click();
+    await expect(page.locator("#work-title")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -375,17 +330,12 @@ test("long titles wrap in cards, index and stories at phone width", async ({
     ),
   ).toBeTruthy();
   await page.locator(".index-row").first().click();
+  await expect(page.locator(".project-page")).toBeVisible();
   await page.locator("#project-title").evaluate((el, value) => {
     el.textContent = value;
   }, title);
-  expect(
-    await page
-      .getByRole("dialog")
-      .evaluate((el) => el.scrollWidth <= el.clientWidth),
-  ).toBeTruthy();
-  await expect(
-    page.getByRole("button", { name: "Close project", exact: true }),
-  ).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+
 });
 
 test("native share success passes the canonical project path", async ({

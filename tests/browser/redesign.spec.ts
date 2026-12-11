@@ -105,7 +105,7 @@ test("reduced motion collapses the scroll scene and leaves the portfolio directl
   ).toBe(0);
 });
 
-test("collection reflow animates and a desktop case study has media beside its information", async ({
+test("collection reflow animates and full case studies show the cover below their heading", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -123,33 +123,18 @@ test("collection reflow animates and a desktop case study has media beside its i
       ),
   ).toBe(true);
   await page.locator(".project-card").first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  const { media, intro } = await dialog.locator(".story-opening").evaluate((element) => {
-    const media = element.querySelector(".story-hero")!.getBoundingClientRect();
-    const intro = element.querySelector(".story-intro")!.getBoundingClientRect();
-    return { media: { x: media.x, y: media.y, width: media.width }, intro: { x: intro.x, y: intro.y } };
-  });
-  expect(media!.x + media!.width).toBeLessThanOrEqual(intro!.x + 1);
-  expect(Math.abs(media!.y - intro!.y)).toBeLessThan(5);
-  await expect(dialog.locator(".story-facts")).toContainText(
-    "Add confirmed role",
-  );
-  await expect(
-    dialog.getByRole("button", { name: /^Enlarge image:/ }).first(),
-  ).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  const { mobileMedia, mobileIntro } = await dialog.locator(".story-opening").evaluate((element) => {
-    const media = element.querySelector(".story-hero")!.getBoundingClientRect();
-    const intro = element.querySelector(".story-intro")!.getBoundingClientRect();
-    return { mobileMedia: { y: media.y, height: media.height }, mobileIntro: { y: intro.y } };
-  });
-  expect(mobileMedia!.y + mobileMedia!.height).toBeLessThanOrEqual(
-    mobileIntro!.y + 1,
-  );
-  await expect(
-    dialog.getByRole("button", { name: "Close project", exact: true }),
-  ).toBeInViewport();
+  const story = page.locator(".project-page");
+  await expect(story).toBeVisible();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const title = (await story.locator("#project-title").boundingBox())!;
+    const cover = (await story.locator(".story-hero").boundingBox())!;
+    const facts = (await story.locator(".story-facts").boundingBox())!;
+    expect(cover.y).toBeGreaterThan(title.y + title.height);
+    expect(facts.y).toBeGreaterThanOrEqual(cover.y + cover.height);
+  }
+  await expect(story.getByRole("button", { name: /^Enlarge image:/ }).first()).toBeVisible();
+
 });
 
 test("without JavaScript the static wordmark, project links and direct contact remain available", async ({

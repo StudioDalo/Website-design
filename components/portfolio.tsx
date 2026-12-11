@@ -1,22 +1,14 @@
 "use client";
 import Link from "next/link";
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type MouseEvent,
-} from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { Project } from "@/lib/types";
-import { disciplines, filterProjects, neighbors } from "@/lib/catalog";
+import { disciplines, filterProjects } from "@/lib/catalog";
 import { useSite } from "./site-provider";
 import { Media } from "./media";
 import { StudioQuestions } from "@/components/studio-questions";
 import { Practice } from "./practice";
 import { PortfolioFigure, RevealText } from "./editorial-motion";
 import { Icon } from "./icons";
-import { Dialog } from "./dialog";
-import { ProjectStory } from "./project-story";
 import { Contact } from "./contact";
 import { CinematicHero } from "./cinematic-hero";
 import { useQuietMotion } from "./motion-preference";
@@ -47,11 +39,9 @@ function getView(): "wall" | "index" {
 }
 export function Portfolio({
   projects,
-  initialReference = "",
   workOnly = false,
 }: {
   projects: Project[];
-  initialReference?: string;
   workOnly?: boolean;
 }) {
   const { brand, home } = useSite();
@@ -75,60 +65,18 @@ export function Portfolio({
   );
   const actualView = temporaryView || view;
   const [motion, setMotion] = useState(false);
-  const [selected, setSelected] = useState<Project | null>(null);
-  const [opener, setOpener] = useState<HTMLElement | null>(null);
   const urlReference = useSyncExternalStore(
     subscribeLocation,
     getProjectReference,
     () => "",
   );
-  const [reference, setReference] = useState<string | null>(
-    initialReference || null,
-  );
-  const pendingDiscuss = useRef(false);
-  const dialogContent = useRef<HTMLDivElement>(null);
+  const [reference, setReference] = useState<string | null>(null);
   const results = filterProjects(projects, discipline, query);
   const captureCollection = useCollectionMotion(
     collection,
     `${actualView}:${discipline}:${query}`,
     quiet,
   );
-  const adjacent = selected
-    ? neighbors(results, selected.slug)
-    : { previous: null, next: null };
-  useEffect(() => {
-    const onPop = (e: PopStateEvent) => {
-      const project = projects.find((p) => p.slug === e.state?.daloProject);
-      setSelected(project || null);
-      if (!project && pendingDiscuss.current) {
-        pendingDiscuss.current = false;
-        requestAnimationFrame(() => {
-          document.getElementById("contact")?.scrollIntoView();
-          document
-            .getElementById("contact-title")
-            ?.focus({ preventScroll: true });
-        });
-      } else if (!project && opener?.isConnected) {
-        // Fragment history restoration can reset focus after dialog cleanup.
-        requestAnimationFrame(() => {
-          if (opener.isConnected) opener.focus({ preventScroll: true });
-        });
-      }
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, [projects, opener]);
-  useEffect(() => {
-    document.title = selected
-      ? `${selected.title} — ${brand.name}`
-      : workOnly
-        ? `Work — ${brand.name}`
-        : `${brand.name} — Architecture, Interiors & Design`;
-    if (selected) {
-      dialogContent.current?.closest("dialog")?.scrollTo({ top: 0 });
-      document.getElementById("project-title")?.focus({ preventScroll: true });
-    }
-  }, [selected, brand.name, workOnly]);
   function setView(value: "wall" | "index") {
     captureCollection();
     try {
@@ -138,32 +86,6 @@ export function Portfolio({
     } catch {
       setTemporaryView(value);
     }
-  }
-  function open(event: MouseEvent<HTMLAnchorElement>, project: Project) {
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    )
-      return;
-    event.preventDefault();
-    setOpener(event.currentTarget);
-    window.history.pushState(
-      { ...window.history.state, daloProject: project.slug },
-      "",
-      `/work/${project.slug}`,
-    );
-    setSelected(project);
-  }
-  function navigate(project: Project) {
-    history.replaceState(
-      { ...history.state, daloProject: project.slug },
-      "",
-      `/work/${project.slug}`,
-    );
-    setSelected(project);
   }
   function reset() {
     captureCollection();
@@ -369,14 +291,9 @@ export function Portfolio({
                   data-project-id={p.id}
                   href={`/work/${p.slug}`}
                   key={p.id}
-                  onClick={(e) => open(e, p)}
                 >
                   <div className="card-image">
-                    <Media
-                      media={p.hero}
-                      motion={motion && !selected}
-                      sizes="100vw"
-                    />
+                    <Media media={p.hero} motion={motion} sizes="100vw" />
                     <span className="card-open" aria-hidden="true">
                       <Icon />
                     </span>
@@ -430,7 +347,6 @@ export function Portfolio({
                   data-project-id={p.id}
                   href={`/work/${p.slug}`}
                   key={p.id}
-                  onClick={(e) => open(e, p)}
                 >
                   <span className="index-project">
                     <small>{p.featuredOrder.toString().padStart(2, "0")}</small>
@@ -476,35 +392,12 @@ export function Portfolio({
       </section>
       {!workOnly && <Practice projects={projects} />}
       <StudioQuestions image={home.aboutImage ?? featured?.hero} />
-      {(!workOnly || reference) && (
+      {!workOnly && (
         <Contact
           reference={reference ?? urlReference}
           onClearReference={() => setReference("")}
           projects={projects}
         />
-      )}
-      {selected && (
-        <Dialog
-          titleId="project-title"
-          onClose={() => history.back()}
-          className="project-dialog"
-          restoreFocusTo={opener}
-        >
-          <div ref={dialogContent}>
-            <ProjectStory
-              key={selected.slug}
-              project={selected}
-              {...adjacent}
-              compact
-              onNavigate={navigate}
-              onDiscuss={(p) => {
-                setReference(p.slug);
-                pendingDiscuss.current = true;
-                history.back();
-              }}
-            />
-          </div>
-        </Dialog>
       )}
     </>
   );

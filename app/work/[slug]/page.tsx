@@ -33,11 +33,15 @@ export default async function ProjectPage({
   if (!project) notFound();
   return (
     <main id="main" className="project-page">
-      <Link className="back-to-work text-button" href="/#work">
+      <Link className="back-to-work text-button" href="/work/">
         <Icon name="left" />
-        Back to selected work
+        All projects
       </Link>
-      <ProjectStory project={project} {...neighbors(projects, project.slug)} />
+      <ProjectStory
+        key={project.slug}
+        project={project}
+        {...neighbors(projects, project.slug)}
+      />
     </main>
   );
 }
