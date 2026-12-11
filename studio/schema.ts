@@ -591,30 +591,8 @@ export const siteSettings = defineType({
       "appearance",
       "Typography",
       [
-        defineField({
-          name: "bodyFont",
-          title: "Text font",
-          type: "string",
-          options: {
-            list: [
-              { title: "Manrope — current", value: "manrope" },
-              { title: "System sans serif", value: "system" },
-              { title: "Georgia serif", value: "georgia" },
-            ],
-          },
-        }),
-        defineField({
-          name: "headingFont",
-          title: "Emphasis font",
-          type: "string",
-          options: {
-            list: [
-              { title: "Instrument Serif — current", value: "instrument" },
-              { title: "Georgia serif", value: "georgia" },
-              { title: "Manrope", value: "manrope" },
-            ],
-          },
-        }),
+        defineField({ name: "bodyFont", type: "string", hidden: true }),
+        defineField({ name: "headingFont", type: "string", hidden: true }),
         defineField({
           name: "textSize",
           title: "Text size",

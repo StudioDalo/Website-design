@@ -22,10 +22,10 @@ for (const width of [320, 390, 430, 900, 1440]) {
       window.scrollBy(0, node.getBoundingClientRect().top + node.clientHeight / 2 - 68);
     });
     await expect(first).toHaveCSS("position", "sticky");
-    await expect.poll(async () => (await first.boundingBox())!.y).toBe(68);
+    await expect.poll(async () => (await first.boundingBox())!.y).toBe(0);
     const second = (await cards.nth(1).boundingBox())!;
-    expect(second.y).toBeGreaterThan(68);
-    expect(second.y).toBeLessThan(68 + (await first.boundingBox())!.height);
+    expect(second.y).toBeGreaterThan(0);
+    expect(second.y).toBeLessThan((await first.boundingBox())!.height);
     expect(second.width).toBe(width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
@@ -143,4 +143,40 @@ test("the approved Instagram profile is linked from the footer and mobile menu",
   await expect(
     page.getByRole("dialog").getByRole("link", { name: /@studiodalo_london/ }),
   ).toHaveAttribute("href", expected);
+});
+
+test("the header follows scroll direction and returns on keyboard focus", async ({ page }) => {
+  await page.goto("/");
+  const header = page.locator(".site-header");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("style", /--header-offset:/);
+  await page.evaluate(() => scrollTo(0, 380));
+  await expect(root).toHaveAttribute("data-header-hidden", "true");
+  await expect.poll(async () => (await header.boundingBox())!.y).toBe(-68);
+  await page.evaluate(() => scrollBy(0, -36));
+  await expect(root).not.toHaveAttribute("data-header-hidden", "true");
+  await page.evaluate(() => scrollBy(0, 120));
+  await expect(root).toHaveAttribute("data-header-hidden", "true");
+  await header.getByRole("button", { name: "Open navigation" }).focus();
+  await expect(root).not.toHaveAttribute("data-header-hidden", "true");
+  await expect.poll(async () => (await header.boundingBox())!.y).toBe(0);
+});
+
+test("the middle process card rises into line only on wide screens with motion", async ({ page }) => {
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.goto("/");
+  const grid = page.locator(".approach-grid");
+  const middle = grid.locator("article").nth(1);
+  const positionGrid = (top: number) => grid.evaluate((node, offset) =>
+    window.scrollTo(0, node.getBoundingClientRect().top + scrollY - offset), top);
+  await positionGrid(620);
+  await expect.poll(() => middle.evaluate(node => parseFloat(getComputedStyle(node).translate.split(" ")[1]))).toBeGreaterThan(50);
+  await positionGrid(140);
+  await expect(middle).toHaveCSS("translate", "0px");
+  await positionGrid(620);
+  await page.emulateMedia({reducedMotion: "reduce"});
+  await expect(middle).toHaveCSS("translate", "none");
+  await page.emulateMedia({reducedMotion: "no-preference"});
+  await page.setViewportSize({width: 390, height: 844});
+  await expect(middle).toHaveCSS("translate", "none");
 });

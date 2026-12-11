@@ -8,8 +8,7 @@
   --line: #ccd0c0;
   --accent: #aab48e;
   --dark: #172e27;
-  --sans: var(--font-dalo-sans), Arial, sans-serif;
-  --serif: var(--font-dalo-serif), Georgia, serif;
+  --sans: var(--font-editorial), Arial, sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --gutter: clamp(20px, 4.4vw, 84px);
 }
@@ -84,7 +83,7 @@ h3 {
   font-weight: 500;
 }
 em {
-  font: italic 400 1.12em/0.9 var(--serif);
+  font: inherit;
   letter-spacing: -0.025em;
 }
 :focus-visible {
@@ -979,7 +978,7 @@ html[data-hero-tone="dark"] .site-header .contact-link {
   justify-content: center;
 }
 .empty-state h3 {
-  font: italic 400 60px/1 var(--serif);
+  font: 400 60px/1 var(--sans);
   letter-spacing: -0.04em;
   margin: 20px 0;
 }
@@ -1092,7 +1091,7 @@ html[data-hero-tone="dark"] .site-header .contact-link {
   width: 49px;
   height: 49px;
   background: #e0e4d4;
-  font: italic 400 28px var(--serif);
+  font: 400 28px var(--sans);
 }
 .designer-line strong {
   display: block;
@@ -1762,7 +1761,7 @@ html[data-hero-tone="dark"] .site-header .contact-link {
   font-size: 1rem;
 }
 .story-conversation h2 {
-  font: italic 400 70px/1.1 var(--serif);
+  font: 400 70px/1.1 var(--sans);
   letter-spacing: -0.035em;
   margin: 22px 0 28px;
 }
@@ -3361,19 +3360,6 @@ html[data-hero-tone="dark"] .site-header .contact-link {
 html[data-text-size="larger"] {
   font-size: 18px;
 }
-html[data-body-font="system"] {
-  --sans: Arial, sans-serif;
-}
-html[data-body-font="georgia"] {
-  --sans: Georgia, serif;
-}
-html[data-heading-font="georgia"] {
-  --serif: Georgia, serif;
-}
-html[data-heading-font="manrope"] {
-  --serif: var(--font-dalo-sans), Arial, sans-serif;
-}
-
 @media (min-width: 768px) {
   .cinema-identity {
     top: 122px;
@@ -3426,7 +3412,7 @@ html[data-heading-font="manrope"] {
 
 .aperture-text,
 .brand {
-  font-family: var(--font-dalo-sans), Arial, sans-serif;
+  font-family: var(--sans);
 }
 .cinema-bottom {
   z-index: 5;

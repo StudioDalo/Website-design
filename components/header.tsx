@@ -1,6 +1,7 @@
 "use client";
 import { RollingLabel } from "./rolling-label";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSite } from "./site-provider";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./dialog";
@@ -13,20 +14,32 @@ export function Header({ count }: { count: number }) {
   const instagram = instagramProfile(brand.instagram);
   const [menu, setMenu] = useState(false);
   const header = useRef<HTMLElement>(null);
+  const pathname = usePathname();
   useEffect(() => {
     const element = header.current;
     if (!element) return;
+    const root = document.documentElement;
+    let previousY = Math.max(0, window.scrollY);
     let frame = 0;
+    const show = () => delete root.dataset.headerHidden;
     const update = () => {
       frame = 0;
-      const bounds = element.getBoundingClientRect();
-      document.documentElement.style.setProperty(
-        "--header-offset",
-        `${Math.ceil(bounds.bottom + 20)}px`,
-      );
-      if (document.querySelector("dialog[open]")) return;
+      const height = element.offsetHeight;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - previousY;
+      root.style.setProperty("--header-offset", `${height + 20}px`);
+      const dialogOpen = document.querySelector("dialog[open]");
+      if (y <= height * 2 || element.contains(document.activeElement)) {
+        show();
+        previousY = y;
+      } else if (!dialogOpen && Math.abs(delta) >= 6) {
+        if (delta > 0) root.dataset.headerHidden = "true";
+        else show();
+        previousY = y;
+      }
+      if (dialogOpen) return;
       const section = document
-        .elementsFromPoint(innerWidth / 2, bounds.top + bounds.height / 2)
+        .elementsFromPoint(innerWidth / 2, height / 2)
         .map((node) => node.closest<HTMLElement>("[data-nav-tone]"))
         .find(Boolean);
       element.dataset.tone =
@@ -41,6 +54,8 @@ export function Header({ count }: { count: number }) {
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", request);
     window.addEventListener("dalo-hero-tone", request);
+    element.addEventListener("focusin", show);
+    show();
     update();
     return () => {
       cancelAnimationFrame(frame);
@@ -48,9 +63,11 @@ export function Header({ count }: { count: number }) {
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
       window.removeEventListener("dalo-hero-tone", request);
-      document.documentElement.style.removeProperty("--header-offset");
+      element.removeEventListener("focusin", show);
+      root.style.removeProperty("--header-offset");
+      show();
     };
-  }, []);
+  }, [pathname]);
   return (
     <>
       <a className="skip-link" href="#main">

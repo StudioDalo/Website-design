@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Media as MediaType } from "@/lib/types";
 import { Dialog } from "./dialog";
 import { Media } from "./media";
@@ -18,6 +18,7 @@ export function ProjectGallery({
   const [index, setIndex] = useState(initialIndex);
   const [playing, setPlaying] = useState(false);
   const [restricted, setRestricted] = useState(true);
+  const thumbnails = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const current = items[index];
   const move = (delta: number) =>
@@ -71,6 +72,22 @@ export function ProjectGallery({
       preload.src = next.src;
     }
   }, [index, items, restricted]);
+  useEffect(() => {
+    const strip = thumbnails.current;
+    const active = strip?.querySelector<HTMLButtonElement>(
+      '[aria-pressed="true"]',
+    );
+    if (!strip || !active) return;
+    const bounds = strip.getBoundingClientRect();
+    const button = active.getBoundingClientRect();
+    if (button.left < bounds.left || button.right > bounds.right) {
+      strip.scrollLeft +=
+        button.left - bounds.left - (bounds.width - button.width) / 2;
+    }
+  }, [index]);
+
+  const caption = current.caption.trim();
+  const credit = current.credit.trim();
   return (
     <Dialog
       onClose={onClose}
@@ -106,7 +123,6 @@ export function ProjectGallery({
         </div>
         <div
           className="gallery-stage"
-          style={{ "--gallery-ratio": current.aspectRatio } as CSSProperties}
           onTouchCancel={() => {
             touch.current = null;
           }}
@@ -136,78 +152,96 @@ export function ProjectGallery({
             sizes="95vw"
           />
         </div>
-        <div className="gallery-controls">
-          <button
-            className="icon-button"
-            disabled={items.length < 2}
-            aria-label="Previous image"
-            onClick={() => {
-              setPlaying(false);
-              move(-1);
-            }}
+        <div className="gallery-details">
+          <div
+            className="gallery-caption"
+            tabIndex={0}
+            aria-label="Image caption and credit"
           >
-            <Icon name="left" />
-          </button>
-          {items.length > 1 && (
-            <button
-              className="text-button"
-              disabled={restricted || current.type === "video"}
-              onClick={() => setPlaying(!playing)}
-            >
-              {playing && !restricted ? "Pause slideshow" : "Play slideshow"}
-            </button>
+            <p>{caption || current.alt}</p>
+            {credit && credit !== (caption || current.alt).trim() && (
+              <p>{credit}</p>
+            )}
+          </div>
+          {restricted && (
+            <p className="sr-only" id="gallery-playback-note">
+              Automatic playback is off for your motion or data-saving
+              preference.
+            </p>
           )}
-          <button
-            className="icon-button"
-            disabled={items.length < 2}
-            aria-label="Next image"
-            onClick={() => {
-              setPlaying(false);
-              move(1);
-            }}
+          <div
+            ref={thumbnails}
+            className="gallery-thumbnails"
+            aria-label="Choose a project image"
           >
-            <Icon name="right" />
-          </button>
-        </div>
-        <div className="gallery-caption">
-          <p>{current.caption || current.alt}</p>
-          <p>{current.credit}</p>
-        </div>
-        {restricted && items.length > 1 && (
-          <p className="gallery-preference">
-            Automatic playback is off for your motion or data-saving preference.
-          </p>
-        )}
-        <div className="gallery-thumbnails" aria-label="Choose a project image">
-          {items.map((media, i) => (
+            {items.map((media, i) => (
+              <button
+                key={media.src}
+                aria-label={`View ${media.type === "video" ? "film" : "image"} ${i + 1}: ${media.alt}`}
+                aria-pressed={i === index}
+                onClick={() => {
+                  setPlaying(false);
+                  setIndex(i);
+                }}
+              >
+                <Image
+                  src={media.type === "video" ? media.poster! : media.src}
+                  alt=""
+                  width={100}
+                  height={70}
+                  sizes="100px"
+                />
+                {media.type === "video" && <span>Film</span>}
+              </button>
+            ))}
+          </div>
+          <div className="gallery-controls">
             <button
-              key={media.src}
-              aria-label={`View ${media.type === "video" ? "film" : "image"} ${i + 1}: ${media.alt}`}
-              aria-pressed={i === index}
+              className="icon-button"
+              disabled={items.length < 2}
+              aria-label="Previous image"
               onClick={() => {
                 setPlaying(false);
-                setIndex(i);
+                move(-1);
               }}
             >
-              <Image
-                src={media.type === "video" ? media.poster! : media.src}
-                alt=""
-                width={100}
-                height={70}
-                sizes="100px"
-              />
-              {media.type === "video" && <span>Film</span>}
+              <Icon name="left" />
             </button>
-          ))}
+            {items.length > 1 && (
+              <button
+                className="text-button"
+                disabled={restricted || current.type === "video"}
+                aria-describedby={
+                  restricted ? "gallery-playback-note" : undefined
+                }
+                onClick={() => setPlaying(!playing)}
+              >
+                {playing && !restricted ? "Pause slideshow" : "Play slideshow"}
+              </button>
+            )}
+            <button
+              className="icon-button"
+              disabled={items.length < 2}
+              aria-label="Next image"
+              onClick={() => {
+                setPlaying(false);
+                move(1);
+              }}
+            >
+              <Icon name="right" />
+            </button>
+            <a
+              href={current.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="gallery-original icon-button"
+              aria-label="Open original at full size"
+              title="Open original at full size"
+            >
+              <Icon />
+            </a>
+          </div>
         </div>
-        <a
-          href={current.src}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-button"
-        >
-          Open original at full size <Icon />
-        </a>
       </div>
     </Dialog>
   );

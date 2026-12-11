@@ -9,34 +9,11 @@ import "./globals.css";
 import "./refinements.css";
 import "./upgrade.css";
 import "./editorial.css";
-const sans = localFont({
-  src: "../assets/fonts/Manrope.woff2",
-  variable: "--font-dalo-sans",
-  display: "swap",
-  weight: "200 800",
-});
 const editorial = localFont({
   src: "../assets/fonts/InterVariable.woff2",
   variable: "--font-editorial",
   display: "swap",
-  preload: false,
   weight: "100 900",
-});
-const serif = localFont({
-  src: [
-    {
-      path: "../assets/fonts/InstrumentSerif-Regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../assets/fonts/InstrumentSerif-Italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-  ],
-  variable: "--font-dalo-serif",
-  display: "swap",
 });
 export async function generateMetadata(): Promise<Metadata> {
   const { projects, settings } = await getContent();
@@ -58,10 +35,8 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      data-body-font={settings.appearance.bodyFont}
-      data-heading-font={settings.appearance.headingFont}
       data-text-size={settings.appearance.textSize}
-      className={`${sans.variable} ${serif.variable} ${editorial.variable}`}
+      className={editorial.variable}
     >
       <body id="top">
         <SiteProvider settings={settings}>

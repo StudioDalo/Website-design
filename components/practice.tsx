@@ -1,4 +1,6 @@
 "use client";
+import { useEffect, useRef } from "react";
+import { useQuietMotion } from "./motion-preference";
 import { useSite } from "./site-provider";
 import { Media } from "./media";
 import { BrandMark } from "./brand-mark";
@@ -6,6 +8,47 @@ import { RevealText } from "./editorial-motion";
 import type { Project } from "@/lib/types";
 export function Practice({ projects }: { projects: Project[] }) {
   const { home, brand, profile, approach, capabilities } = useSite();
+
+  const process = useRef<HTMLDivElement>(null);
+  const quiet = useQuietMotion();
+  useEffect(() => {
+    const grid = process.current;
+    if (!grid || quiet || approach.length < 3) return;
+    const wide = matchMedia("(min-width: 810px)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!wide.matches) {
+        grid.style.removeProperty("--process-drop");
+        return;
+      }
+      const viewport = window.innerHeight;
+      const top = grid.getBoundingClientRect().top;
+      const progress = Math.max(
+        0,
+        Math.min(1, (top - viewport * 0.22) / (viewport * 0.78)),
+      );
+      grid.style.setProperty(
+        "--process-drop",
+        `${progress * grid.offsetHeight}px`,
+      );
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const resize = new ResizeObserver(request);
+    resize.observe(grid);
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+      grid.style.removeProperty("--process-drop");
+    };
+  }, [quiet, approach.length]);
 
   const real = projects.filter((p) => !p.placeholder);
   const published = real.length ? real : projects;
@@ -128,12 +171,14 @@ export function Practice({ projects }: { projects: Project[] }) {
           </div>
           <p>{home.approachDescription}</p>
         </div>
-        <div className="approach-grid">
+        <div className="approach-grid" ref={process}>
           {approach.map((item) => (
             <article key={item.number} data-arrival>
               <span className="approach-number">{item.number}</span>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
             </article>
           ))}
         </div>

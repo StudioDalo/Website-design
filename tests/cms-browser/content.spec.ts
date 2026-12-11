@@ -16,14 +16,11 @@ test("published CMS project, homepage text and typography reach the rendered sit
 }) => {
   await mediaRoutes(page);
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-body-font",
-    "georgia",
+  const fonts = await page.locator("body, #studio-intro-title").evaluateAll(nodes =>
+    nodes.map(node => getComputedStyle(node).fontFamily),
   );
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-heading-font",
-    "manrope",
-  );
+  expect(fonts[0]).toContain("editorial");
+  expect(fonts[1]).toBe(fonts[0]);
   await expect(page.locator("html")).toHaveAttribute(
     "data-text-size",
     "larger",

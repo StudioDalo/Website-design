@@ -61,6 +61,11 @@ test("phone swipe moves between full uncropped project images", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openGallery(page);
+  await expect(page.getByRole("button", { name: "Close enlarged media" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Next image", exact: true })).toBeInViewport();
+  await expect(page.locator(".gallery-thumbnails")).toBeInViewport();
+  const viewer = page.locator(".project-gallery-dialog");
+  expect(await viewer.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
   const stage = page.locator(".gallery-stage");
   await stage.dispatchEvent("touchstart", {
     touches: [{ identifier: 1, clientX: 300, clientY: 250 }],
