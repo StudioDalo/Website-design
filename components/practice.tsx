@@ -147,7 +147,7 @@ export function Practice({ projects }: { projects: Project[] }) {
                 {project && (
                   <Media
                     media={project.hero}
-                    sizes="(max-width:809px) 100vw, 30vw"
+                    sizes="(max-width: 639px) 100vw, 33vw"
                   />
                 )}
                 <div>

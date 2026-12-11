@@ -300,7 +300,7 @@ function StoryFigure({
           <Media
             media={asset}
             contain={drawing}
-            sizes={wide ? "100vw" : "(max-width: 809px) 100vw, 50vw"}
+            sizes={wide ? "100vw" : "(max-width: 639px) 100vw, 50vw"}
           />
           <span className="enlarge-label">
             <Icon name="expand" />

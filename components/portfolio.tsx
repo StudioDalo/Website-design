@@ -122,7 +122,7 @@ export function Portfolio({
                 >
                   <Media
                     media={featured.hero}
-                    sizes="(max-width: 767px) 90vw, 44vw"
+                    sizes="(max-width: 639px) 90vw, 48vw"
                   />
                   <span>
                     {featured.title} <Icon />

@@ -29,7 +29,7 @@ export function StudioQuestions({ image }: { image?: MediaAsset }) {
         {hero.video ? (
           <Media media={hero.video} />
         ) : (
-          image && <Media media={image} sizes="(max-width:809px) 100vw, 30vw" />
+          image && <Media media={image} sizes="(max-width: 639px) 100vw, (max-width: 900px) 40vw, 33vw" />
         )}
         <div className="questions-list">
           {entries.map((entry, index) => (

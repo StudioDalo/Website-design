@@ -46,7 +46,7 @@ export function Footer({
                     <Media
                       key={index}
                       media={media}
-                      sizes="(max-width:809px) 50vw, 26vw"
+                      sizes="(max-width: 639px) 50vw, 26vw"
                     />
                   ))}
                 </div>
