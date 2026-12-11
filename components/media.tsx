@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Media as MediaType } from "@/lib/types";
 import { sizedImageUrl } from "@/lib/media-url";
 import { shouldSignImage } from "@/lib/image-signature";
-import { Icon, Mark } from "./icons";
-import { useSite } from "./site-provider";
+import { Icon } from "./icons";
 export function Media({
   media,
   priority = false,
@@ -29,7 +28,6 @@ export function Media({
 }) {
   const [failedSource, setFailedSource] = useState("");
   const failed = failedSource === media.src;
-  const { logos } = useSite();
   const signed = signature && !failed && shouldSignImage(media);
   const [moving, setMoving] = useState(false);
   const element = useRef<HTMLDivElement>(null);
@@ -155,15 +153,7 @@ export function Media({
           />
         </picture>
       )}
-      {signed && (
-        <span className="image-signature" aria-hidden="true">
-          {logos.icon ? (
-            <span style={{ backgroundImage: `url("${sizedImageUrl(logos.icon.src, 96)}")` }} />
-          ) : (
-            <Mark />
-          )}
-        </span>
-      )}
+      {signed && <span className="image-signature" aria-hidden="true" />}
     </div>
   );
 }

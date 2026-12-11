@@ -432,7 +432,7 @@ html .site-header .menu-button { display: inline-grid; place-items: center; widt
 .work-grid .card-caption p, .work-grid .card-caption p span { color: white; margin: 0; text-transform: uppercase; }
 .work-grid .card-caption > svg { display: none; }
 .work-grid .card-summary { position: absolute; left: 54%; right: var(--editorial-edge); bottom: 2rem; color: white; line-height: 1.45; margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.work-grid .project-card:has(.image-signature) .card-summary { right: max(var(--editorial-edge), 4rem); }
+.work-grid .project-card:has(.image-signature) .card-summary { right: max(var(--editorial-edge), var(--signature-clearance)); }
 .work-grid .project-card:focus-visible { outline: 3px solid white; outline-offset: -5px; z-index: 2; }
 .work-footnote { padding-top: 1rem; }
 .material-interlude { margin: 0; height: clamp(20rem,58svh,36rem); min-height: 0; }
@@ -591,7 +591,7 @@ html .site-header .menu-button { display: inline-grid; place-items: center; widt
   .studio-intro-copy h2 { grid-row: auto; }
   .work-grid .project-card { height: clamp(19rem,70svh,36rem); min-height: 0; }
   .work-grid .card-caption { left: var(--editorial-edge); top: auto; bottom: 2rem; }
-  .work-grid .project-card:has(.image-signature) .card-caption { right: max(var(--editorial-edge), 3rem); }
+  .work-grid .project-card:has(.image-signature) .card-caption { right: max(var(--editorial-edge), var(--signature-clearance)); }
   .work-grid .card-demo { left: auto; right: var(--editorial-edge); bottom: auto; top: 1rem; max-width: 78%; }
   .work-grid .card-open, .work-grid .card-summary { display: none; }
   .service-row { grid-template-columns: minmax(0,1fr); top: calc(var(--sticky-top) + var(--service-index) * 3.1rem); gap: .7rem; padding: .55rem 0 2rem; }
@@ -718,7 +718,7 @@ body {
 .project-page :is(.hero-enlarge-button, .enlarge-button):has(.image-signature) .enlarge-label {
   right: auto;
   left: clamp(13px, 2vw, 17px);
-  max-width: calc(100% - 4.5rem);
+  max-width: calc(100% - var(--signature-clearance) - 17px);
 }
 .project-page .story-facts {
   grid-template-columns: repeat(4,minmax(0,1fr));

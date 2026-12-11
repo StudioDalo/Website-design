@@ -93,6 +93,11 @@
 .gallery-stage .image-signature {
   --image-fit-width: min(100cqw, 100cqh * var(--image-aspect));
   --image-fit-height: min(100cqh, 100cqw / var(--image-aspect));
+  width: max(0px, min(
+    var(--signature-width),
+    var(--image-fit-width) - 2 * var(--signature-edge),
+    (var(--image-fit-height) - 2 * var(--signature-edge)) * 461 / 180
+  ));
   inset-inline-end: calc((100cqw - var(--image-fit-width)) / 2 + var(--signature-edge));
   inset-block-end: calc((100cqh - var(--image-fit-height)) / 2 + var(--signature-edge));
 }

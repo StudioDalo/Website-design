@@ -30,6 +30,7 @@ test("published CMS project, homepage text and typography reach the rendered sit
   ).toBeVisible();
   await expect(page.locator(".project-card")).toHaveCount(2);
   await expect(page.locator(".project-card").nth(0).locator(".image-signature")).toBeVisible();
+  await expect(page.locator(".project-card").nth(0).locator(".image-signature")).toHaveCSS("background-image", /\/brand\/logo-light\.svg/);
   await expect(page.locator(".project-card").nth(1).locator(".image-signature")).toHaveCount(0);
   await expect(page.locator(".portfolio-figure dd .sr-only").first()).toHaveText("24+");
   await expect(page.locator("#services")).toContainText("An existing published service.");
@@ -170,6 +171,7 @@ test("single-image gallery disables navigation; video gallery retains native con
   await expect(customCover.locator(".image-signature")).toHaveAttribute("aria-hidden", "true");
   await customCover.click();
   await expect(page.locator(".gallery-stage .image-signature")).toBeVisible();
+  await expect(page.locator(".gallery-stage .image-signature")).toHaveCSS("background-image", /\/brand\/logo-light\.svg/);
   await page.getByRole("button", { name: "Next image", exact: true }).click();
   await expect(page.locator(".gallery-stage video")).toHaveAttribute(
     "controls",
