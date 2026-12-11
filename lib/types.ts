@@ -7,6 +7,7 @@ export type Media = {
   alt: string;
   caption: string;
   credit: string;
+  studioSignature?: boolean;
   poster?: string;
   focalX?: number;
   focalY?: number;

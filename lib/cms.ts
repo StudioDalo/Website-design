@@ -58,6 +58,7 @@ export function mediaFromCms(value: unknown): Media {
     alt: requiredText(m.alt, "image description"),
     caption: text(m.caption),
     credit: requiredText(m.credit, "image credit"),
+    ...(typeof m.studioSignature === "boolean" ? { studioSignature: m.studioSignature } : {}),
     ...(poster ? { poster } : {}),
     ...(Number.isFinite(m.focalX) && Number.isFinite(m.focalY)
       ? { focalX: Number(m.focalX), focalY: Number(m.focalY) }
@@ -292,7 +293,7 @@ export function settingsFromCms(
 }
 
 // Explicit projection: no raw drafts, credentials or unrelated document fields reach the site.
-const mediaProjection = `type,alt,caption,credit,"src":select(type == "video" => video.asset->url, image.asset->url),"width":select(type == "video" => width,image.asset->metadata.dimensions.width),"height":select(type == "video" => height,image.asset->metadata.dimensions.height),"poster":poster.asset->url,"focalX":image.hotspot.x,"focalY":image.hotspot.y`;
+const mediaProjection = `type,alt,caption,credit,studioSignature,"src":select(type == "video" => video.asset->url, image.asset->url),"width":select(type == "video" => width,image.asset->metadata.dimensions.width),"height":select(type == "video" => height,image.asset->metadata.dimensions.height),"poster":poster.asset->url,"focalX":image.hotspot.x,"focalY":image.hotspot.y`;
 export const contentQuery = `{
 "projects":*[_type == "project" && approved == true && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{_id,title,"slug":slug.current,discipline,sector,year,location,status,introduction,overview,challenge,approach,outcome,role,contribution,practice,collaborators,featuredOrder,approved,placeholder,tags,coverLabel,seo{title,description,image{${mediaProjection}}},hero{${mediaProjection}},gallery[]{${mediaProjection}}},
 "articles":*[_type == "article" && !(_id in path("drafts.**")) && !(_id in path("versions.**")) && dateTime(publishedAt) <= dateTime(now())] | order(publishedAt desc, _id asc){title,"slug":slug.current,summary,body,publishedAt,cover{${mediaProjection}}},

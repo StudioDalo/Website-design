@@ -3,7 +3,6 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useQuietMotion } from "./motion-preference";
 import { useSite } from "./site-provider";
 import { Media } from "./media";
-import { BrandMark } from "./brand-mark";
 import { RevealText } from "./editorial-motion";
 import type { Project } from "@/lib/types";
 export function Practice({ projects, children }: { projects: Project[]; children?: ReactNode }) {
@@ -96,7 +95,6 @@ export function Practice({ projects, children }: { projects: Project[]; children
                 : aboutImage?.credit}
             </span>
           </div>
-          <BrandMark className="about-mark" />
         </div>
         <div className="about-copy" data-arrival>
           <span className="eyebrow section-index">02 / A point of view</span>

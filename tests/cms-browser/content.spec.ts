@@ -29,6 +29,8 @@ test("published CMS project, homepage text and typography reach the rendered sit
     page.getByRole("heading", { name: /Content controlled from the dashboard/ }),
   ).toBeVisible();
   await expect(page.locator(".project-card")).toHaveCount(2);
+  await expect(page.locator(".project-card").nth(0).locator(".image-signature")).toBeVisible();
+  await expect(page.locator(".project-card").nth(1).locator(".image-signature")).toHaveCount(0);
   await expect(page.locator(".portfolio-figure dd .sr-only").first()).toHaveText("24+");
   await expect(page.locator("#services")).toContainText("An existing published service.");
   await expect(page.locator("#services").getByRole("heading", { name: "Renovation Design" })).toHaveCount(1);
@@ -165,7 +167,9 @@ test("single-image gallery disables navigation; video gallery retains native con
   });
   await expect(customCover).toHaveText("Explore the courtyard");
   await expect(page.locator(".story-hero figcaption")).toHaveText("Local test image");
+  await expect(customCover.locator(".image-signature")).toHaveAttribute("aria-hidden", "true");
   await customCover.click();
+  await expect(page.locator(".gallery-stage .image-signature")).toBeVisible();
   await page.getByRole("button", { name: "Next image", exact: true }).click();
   await expect(page.locator(".gallery-stage video")).toHaveAttribute(
     "controls",
@@ -174,6 +178,7 @@ test("single-image gallery disables navigation; video gallery retains native con
   await expect(
     page.getByRole("button", { name: "Play slideshow", exact: true }),
   ).toBeDisabled();
+  await expect(page.locator(".gallery-stage .image-signature")).toHaveCount(0);
 });
 test("published journal articles have their own page and sitemap entry", async ({ page, request }) => {
   await page.goto("/journal/");

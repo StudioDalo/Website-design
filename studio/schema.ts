@@ -152,6 +152,13 @@ export const mediaItem = defineType({
       ),
       validation: (r) => r.required(),
     }),
+    defineField({
+      name: "studioSignature",
+      title: "Studio Da’lo image signature",
+      type: "boolean",
+      description: "Leave unset to follow the image credit. Enable for studio-owned images or disable to show an exception without the signature. Selected Experience uses its own image credits.",
+      hidden: ({ parent }) => parent?.type === "video",
+    }),
   ],
   preview: { select: { title: "alt", subtitle: "credit", media: "image" } },
 });

@@ -1042,15 +1042,6 @@ html[data-hero-tone="dark"] .site-header .contact-link {
   aspect-ratio: 1.05 !important;
   border-radius: 3px;
 }
-.about-mark {
-  position: absolute;
-  top: 24px;
-  left: 24px;
-  width: 42px;
-  height: 42px;
-  color: var(--paper);
-  mix-blend-mode: difference;
-}
 .about-art-caption {
   display: flex;
   justify-content: space-between;
@@ -1464,6 +1455,28 @@ html[data-hero-tone="dark"] .site-header .contact-link {
 .media-contain video {
   object-fit: contain;
 }
+.image-signature {
+  --signature-edge: clamp(.45rem, 1.2vw, 1rem);
+  position: absolute;
+  inset-inline-end: var(--signature-edge);
+  inset-block-end: var(--signature-edge);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(1.5rem, 2.65vw, 2.5rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: .2rem;
+  background: rgb(20 24 20 / 57%);
+  color: #f7f4ea;
+  pointer-events: none;
+}
+.image-signature > :is(svg, span) {
+  width: 77%;
+  height: 77%;
+  background: center / contain no-repeat;
+}
+.index-row .image-signature { --signature-edge: .2rem; width: 1.125rem; }
 .media-fallback {
   min-height: 150px;
   height: 100%;

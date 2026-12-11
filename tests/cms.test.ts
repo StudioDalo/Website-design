@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import { automaticHeroProjects } from "../lib/hero-projects";
 import { instagramProfile } from "../lib/social";
+import { shouldSignImage } from "../lib/image-signature";
 import assert from "node:assert/strict";
 import {
   mediaFromCms,
@@ -35,6 +36,15 @@ const project = {
   featuredOrder: 1,
   tags: ["stone"],
 };
+test("signatures follow studio image credits and optional published exceptions", () => {
+  const owned = { ...media, credit: "Studio Da’lo by Darlington Orji" };
+  const external = { ...media, credit: "Previous practice image from Darlington’s portfolio" };
+  assert.equal(shouldSignImage(mediaFromCms(owned)), true);
+  assert.equal(shouldSignImage(mediaFromCms(external)), false);
+  assert.equal(shouldSignImage(mediaFromCms({ ...owned, studioSignature: false })), false);
+  assert.equal(shouldSignImage(mediaFromCms({ ...external, studioSignature: true })), true);
+  assert.equal(shouldSignImage({ ...mediaFromCms(owned), type: "video" }), false);
+});
 test("CMS boundary excludes drafts, releases and unapproved records before parsing private fields", () => {
   const output = projectsFromCms([
     project,

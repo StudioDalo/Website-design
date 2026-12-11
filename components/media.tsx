@@ -3,7 +3,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Media as MediaType } from "@/lib/types";
 import { sizedImageUrl } from "@/lib/media-url";
-import { Icon } from "./icons";
+import { shouldSignImage } from "@/lib/image-signature";
+import { Icon, Mark } from "./icons";
+import { useSite } from "./site-provider";
 export function Media({
   media,
   priority = false,
@@ -11,6 +13,7 @@ export function Media({
   className = "",
   contain = false,
   decorativeVideo = false,
+  signature = true,
   onReady,
   sizes = "(max-width: 767px) 100vw, 90vw",
 }: {
@@ -20,11 +23,14 @@ export function Media({
   className?: string;
   contain?: boolean;
   decorativeVideo?: boolean;
+  signature?: boolean;
   sizes?: string;
   onReady?: () => void;
 }) {
   const [failedSource, setFailedSource] = useState("");
   const failed = failedSource === media.src;
+  const { logos } = useSite();
+  const signed = signature && !failed && shouldSignImage(media);
   const [moving, setMoving] = useState(false);
   const element = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -94,6 +100,7 @@ export function Media({
       style={
         {
           aspectRatio: media.aspectRatio,
+          "--image-aspect": media.aspectRatio,
           ...(media.focalX !== undefined
             ? {
                 "--media-position": `${media.focalX * 100}% ${(media.focalY ?? 0.5) * 100}%`,
@@ -147,6 +154,15 @@ export function Media({
             onError={() => setFailedSource(media.src)}
           />
         </picture>
+      )}
+      {signed && (
+        <span className="image-signature" aria-hidden="true">
+          {logos.icon ? (
+            <span style={{ backgroundImage: `url("${sizedImageUrl(logos.icon.src, 96)}")` }} />
+          ) : (
+            <Mark />
+          )}
+        </span>
       )}
     </div>
   );

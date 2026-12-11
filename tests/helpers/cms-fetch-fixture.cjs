@@ -8,7 +8,7 @@ const image = {
   height: 1000,
   alt: "CMS test courtyard",
   caption: "Local test image",
-  credit: "AI-generated local test fixture",
+  credit: "Studio Da’lo by Darlington Orji",
 };
 const project = {
   _id: "fixture-courtyard",
@@ -53,6 +53,7 @@ globalThis.fetch = async (input, init) => {
             _id: "fixture-single",
             title: "Single image study",
             slug: "single-image",
+            hero: { ...image, credit: "Example collaborating practice" },
             gallery: [],
             coverLabel: undefined,
             featuredOrder: 2,

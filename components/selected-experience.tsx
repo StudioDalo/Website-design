@@ -21,7 +21,7 @@ export function SelectedExperience({
           <article className="experience-project" key={`${entry.title}-${index}`}>
             {entry.image && (
               <figure>
-                <Media media={entry.image} sizes="(max-width: 639px) 94vw, 46vw" />
+                <Media media={entry.image} signature={false} sizes="(max-width: 639px) 94vw, 46vw" />
                 <figcaption>{entry.image.credit}</figcaption>
               </figure>
             )}

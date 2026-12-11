@@ -185,6 +185,7 @@ export function CinematicHero({ projects }: { projects: Project[] }) {
                       : media
                   }
                   decorativeVideo={videoMode}
+                  signature={false}
                   motion={videoMode && !quiet && !paused}
                   priority={index === 0}
                   sizes="100vw"
