@@ -102,6 +102,7 @@ export function Portfolio({
             aria-labelledby="studio-intro-title"
           >
             <div className="studio-intro-copy" data-arrival>
+              <p className="studio-offer">{home.heroDescription}</p>
               <p className="eyebrow">{home.introEyebrow}</p>
               <h2 id="studio-intro-title">
                 <RevealText text={home.introTitle + " " + home.introEmphasis} />

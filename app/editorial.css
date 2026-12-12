@@ -396,6 +396,18 @@ html .site-header .menu-button { display: inline-grid; place-items: center; widt
 .studio-intro { display: block; padding-block: var(--section-space); }
 .studio-intro-copy { grid-template-columns: minmax(0,2fr) minmax(0,1fr); align-items: end; }
 .studio-intro-copy > .eyebrow { grid-column: 1/-1; }
+.studio-intro-copy > .studio-offer {
+  display: none;
+  grid-column: 1/-1;
+  max-width: 44ch;
+  font-size: var(--lead-size);
+}
+.cinema-hero:is([data-static="true"], :not([data-enhanced])) + .studio-intro .studio-offer {
+  display: block;
+}
+@media (max-height: 650px), (max-width: 767px) and (max-height: 740px) {
+  .studio-intro-copy > .studio-offer { display: block; }
+}
 .studio-intro-copy h2 { grid-column: 1; grid-row: span 3; }
 .studio-intro-copy p { margin: 0; }
 .studio-intro h2, #work-title, #about-title, #approach-title, .service-list > h2,

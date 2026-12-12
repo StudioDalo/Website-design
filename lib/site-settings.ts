@@ -42,7 +42,7 @@ export const defaultSettings = {
     heroStatement: "Spaces to inhabit.",
     heroStatementEmphasis: "Ideas to live with.",
     heroDescription:
-      "Explorations in space, light and the things we live with.",
+      "Architecture and technical design for hospitality, refurbishment, and private residences.",
     introEyebrow: "A practice of looking closer",
     introTitle: "Space. Light. Material.",
     introEmphasis: "The quiet things that change everything.",

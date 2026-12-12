@@ -36,6 +36,21 @@ const project = {
   featuredOrder: 1,
   tags: ["stone"],
 };
+test("the previous published hero description displays the new offer and future edits take precedence", () => {
+  const oldCopy = "Explorations in space, light and the things we live with.";
+  const offer =
+    "Architecture and technical design for hospitality, refurbishment, and private residences.";
+  const customCopy = "Architecture for the way you live.";
+  assert.equal(settingsFromCms({}).home.heroDescription, offer);
+  assert.equal(
+    settingsFromCms({ home: { heroDescription: oldCopy } }).home.heroDescription,
+    offer,
+  );
+  assert.equal(
+    settingsFromCms({ home: { heroDescription: customCopy } }).home.heroDescription,
+    customCopy,
+  );
+});
 test("signatures follow studio image credits and optional published exceptions", () => {
   const owned = { ...media, credit: "Studio Da’lo by Darlington Orji" };
   const external = { ...media, credit: "Previous practice image from Darlington’s portfolio" };

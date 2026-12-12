@@ -21,6 +21,10 @@ for (const viewport of [
     const utility = page.locator(".cinema-utility");
     await expect(title).toBeInViewport({ ratio: 1 });
     await expect(utility).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".studio-offer")).toHaveText(
+      "Architecture and technical design for hospitality, refurbishment, and private residences.",
+    );
+    await expect(page.locator(".studio-offer")).toBeVisible();
     expect(
       (await title.boundingBox())!.y + (await title.boundingBox())!.height,
     ).toBeLessThanOrEqual((await utility.boundingBox())!.y);

@@ -181,6 +181,12 @@ export function settingsFromCms(
     hero: { ...defaultSettings.hero },
   };
   if (
+    result.home.heroDescription.trim() ===
+    "Explorations in space, light and the things we live with."
+  ) {
+    result.home.heroDescription = defaultSettings.home.heroDescription;
+  }
+  if (
     result.brand.email &&
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result.brand.email)
   )
