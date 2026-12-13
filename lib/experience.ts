@@ -1,4 +1,5 @@
 import type { Media } from "./types";
+import { brand } from "./settings";
 
 export type Experience = {
   title: string;
@@ -9,7 +10,7 @@ export type Experience = {
   image?: Media;
 };
 
-const portfolioCredit = "Image from Darlington Ugo Orji’s portfolio";
+const portfolioCredit = `Image from ${brand.designer}’s portfolio`;
 
 function portfolioImage(file: string, width: number, height: number, alt: string): Media {
   return {

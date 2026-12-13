@@ -58,6 +58,47 @@ test("portrait tablets use the available width for photos and enquiry fields", a
   expect(await columns(".story-gallery")).toBe(1);
 });
 
+test("the experience cards lead with their practice credit and separate on phones", async ({ page }) => {
+  await page.goto("/about");
+  const experience = page.getByRole("region", { name: "Selected experience" });
+  const cards = experience.getByRole("article");
+  await expect(cards).toHaveCount(4);
+  await expect(cards.first().getByRole("heading", { level: 3 })).toHaveText(
+    "Senior Technical Designer · ReardonSmith Architects",
+  );
+  await expect(cards.first().getByRole("heading", { level: 4 })).toHaveText(
+    "Admiralty Arch, Waldorf Astoria",
+  );
+
+  for (const [width, height, columns] of [
+    [320, 568, 1], [390, 844, 1], [667, 375, 1], [768, 1024, 2], [1440, 900, 2],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const layout = await experience.evaluate((section) => {
+      const grid = section.querySelector(".experience-grid")!;
+      const articles = Array.from(grid.querySelectorAll("article"));
+      return {
+        columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        borders: articles.map((article) => getComputedStyle(article).borderBlockStartWidth),
+        textAboveImages: articles.every((article) => {
+          const heading = article.querySelector("h3")!;
+          const text = article.querySelector("p:last-of-type")!;
+          const figure = article.querySelector("figure")!;
+          return article.firstElementChild === heading &&
+            text.getBoundingClientRect().bottom <= figure.getBoundingClientRect().top;
+        }),
+        fits: document.documentElement.scrollWidth <= innerWidth,
+      };
+    });
+    expect(layout).toEqual({
+      columns,
+      borders: columns === 1 ? ["0px", "1px", "1px", "1px"] : ["0px", "0px", "0px", "0px"],
+      textAboveImages: true,
+      fits: true,
+    });
+  }
+});
+
 test("public information pages and question disclosure fit the viewport", async ({
   page,
 }) => {

@@ -1,7 +1,7 @@
 import type { Article, Project, Media } from "./types";
 import { defaultSettings, type SiteSettings } from "./site-settings";
 import { instagramProfile, linkedinUrl, socialUrl } from "./social";
-import { renovation } from "./settings";
+import { brand, renovation } from "./settings";
 import { isStaticExport } from "./build-mode";
 
 type RecordValue = Record<string, unknown>;
@@ -13,6 +13,10 @@ const record = (value: unknown): RecordValue =>
     ? (value as RecordValue)
     : {};
 const text = (value: unknown) => (typeof value === "string" ? value : "");
+const displayText = (value: unknown) => text(value).replace(
+  /\bDarlington(?:\s+(?:Ugo|U\.?))?\s+Orji\b|\bDarlington(?=['’]s (?:work|portfolio)\b)/gi,
+  brand.designer,
+);
 const requiredText = (value: unknown, field: string) => {
   const result = text(value).trim();
   if (!result) throw new Error(`Published CMS content is missing ${field}.`);
@@ -55,9 +59,9 @@ export function mediaFromCms(value: unknown): Media {
     width,
     height,
     aspectRatio: width / height,
-    alt: requiredText(m.alt, "image description"),
-    caption: text(m.caption),
-    credit: requiredText(m.credit, "image credit"),
+    alt: displayText(requiredText(m.alt, "image description")),
+    caption: displayText(m.caption),
+    credit: displayText(requiredText(m.credit, "image credit")),
     ...(typeof m.studioSignature === "boolean" ? { studioSignature: m.studioSignature } : {}),
     ...(poster ? { poster } : {}),
     ...(Number.isFinite(m.focalX) && Number.isFinite(m.focalY)
@@ -104,7 +108,7 @@ export function projectsFromCms(values: unknown): Project[] {
         title: requiredText(p.title, "title"),
         discipline: requiredText(p.discipline, "discipline"),
         sector: requiredText(p.sector, "sector"),
-        introduction: requiredText(p.introduction, "introduction"),
+        introduction: displayText(requiredText(p.introduction, "introduction")),
         coverLabel: text(p.coverLabel).trim() || undefined,
         hero,
         gallery: [hero, ...gallery.filter((m) => m.src !== hero.src)],
@@ -116,7 +120,7 @@ export function projectsFromCms(values: unknown): Project[] {
         seo: p.seo
           ? {
               title: text(record(p.seo).title),
-              description: text(record(p.seo).description),
+              description: displayText(record(p.seo).description),
               ...(record(p.seo).image
                 ? { image: stillImageFromCms(record(p.seo).image) }
                 : {}),
@@ -137,14 +141,14 @@ export function projectsFromCms(values: unknown): Project[] {
         "contribution",
         "practice",
       ] as const) {
-        if (text(p[key])) project[key] = text(p[key]);
+        if (text(p[key])) project[key] = displayText(p[key]);
       }
       if (typeof p.year === "number" && Number.isInteger(p.year))
         project.year = p.year;
       if (Array.isArray(p.collaborators))
-        project.collaborators = p.collaborators.filter(
-          (s): s is string => typeof s === "string",
-        );
+        project.collaborators = p.collaborators
+          .filter((s): s is string => typeof s === "string")
+          .map(displayText);
       return project;
     })
     .toSorted((a, b) => a.featuredOrder - b.featuredOrder);
@@ -180,6 +184,14 @@ export function settingsFromCms(
     },
     hero: { ...defaultSettings.hero },
   };
+  result.brand.designer = result.brand.designer.trim() === "Darlington"
+    ? brand.designer
+    : displayText(result.brand.designer);
+  result.brand.description = result.brand.description === "Architecture, interiors and design by Darlington."
+    ? brand.description
+    : displayText(result.brand.description);
+  result.profile.body = displayText(result.profile.body);
+  result.seo.description = displayText(result.seo.description);
   if (
     result.home.heroDescription.trim() ===
     "Explorations in space, light and the things we live with."
@@ -218,8 +230,8 @@ export function settingsFromCms(
         title: requiredText(entry.title, "experience project title"),
         sector: requiredText(entry.sector, "experience project sector"),
         location: requiredText(entry.location, "experience project location"),
-        contribution: requiredText(entry.contribution, "experience project contribution"),
-        projectCredit: text(entry.projectCredit).trim(),
+        contribution: displayText(requiredText(entry.contribution, "experience project contribution")),
+        projectCredit: displayText(entry.projectCredit).trim(),
         image: entry.image ? stillImageFromCms(entry.image) : undefined,
       };
     });

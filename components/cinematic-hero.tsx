@@ -251,7 +251,7 @@ export function CinematicHero({ projects }: { projects: Project[] }) {
         </div>
         <div className="cinema-statement">
           <span className="eyebrow">
-            An independent perspective / Darlington
+            An independent perspective / {brand.designer}
           </span>
           <h2>
             {home.heroStatement}

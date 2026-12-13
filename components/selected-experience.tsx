@@ -19,16 +19,22 @@ export function SelectedExperience({
       <div className="experience-grid">
         {entries.map((entry, index) => (
           <article className="experience-project" key={`${entry.title}-${index}`}>
+            {entry.projectCredit ? (
+              <>
+                <h3 className="experience-role">{entry.projectCredit}</h3>
+                <h4 className="experience-name">{entry.title}</h4>
+              </>
+            ) : (
+              <h3 className="experience-name">{entry.title}</h3>
+            )}
+            <p className="experience-sector">{entry.sector} <span aria-hidden="true">/</span> {entry.location}</p>
+            <p>{entry.contribution}</p>
             {entry.image && (
               <figure>
-                <Media media={entry.image} signature={false} sizes="(max-width: 639px) 94vw, 46vw" />
+                <Media media={entry.image} signature={false} sizes="(max-width: 739px) 94vw, 46vw" />
                 <figcaption>{entry.image.credit}</figcaption>
               </figure>
             )}
-            <p className="experience-sector">{entry.sector} <span aria-hidden="true">/</span> {entry.location}</p>
-            <h3>{entry.title}</h3>
-            <p>{entry.contribution}</p>
-            {entry.projectCredit && <p className="experience-credit">{entry.projectCredit}</p>}
           </article>
         ))}
       </div>

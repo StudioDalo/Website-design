@@ -1,4 +1,7 @@
 import type { Media } from "./types";
+import { brand } from "./settings";
+
+const designer = brand.designer.toLowerCase();
 
 const studioCredits = new Set([
   "studio dalo",
@@ -8,6 +11,9 @@ const studioCredits = new Set([
   "darlington orji",
   "darlington u orji",
   "darlington ugo orji",
+  designer,
+  `studio dalo by ${designer}`,
+  `${designer} for studio dalo`,
 ]);
 
 export function shouldSignImage(media: Media): boolean {

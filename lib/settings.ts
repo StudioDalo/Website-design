@@ -1,11 +1,13 @@
 import type { SocialLink } from "./social";
 
+const designer = "Darlington Ugochukwu Orji";
+
 export const brand = {
   name: "Studio Da'lo",
   wordmark: "Da'lo",
-  designer: "Darlington",
+  designer,
   title: "Architectural Designer",
-  description: "Architecture, interiors and design by Darlington.",
+  description: `Architecture, interiors and design by ${designer}.`,
   // Add genuine, approved destinations only. Empty values render no links.
   email: "",
   instagram: "https://www.instagram.com/studiodalo_london/",
@@ -16,7 +18,7 @@ export const brand = {
 export const profile = {
   yearsOfExperience: 20,
   introduction: "A considered way of seeing. A thoughtful way of making.",
-  body: `${brand.name} is a space for architecture, interiors and wider design by Darlington. This portfolio is being shaped around the work, the thinking behind it, and the details that make a difference.`,
+  body: `${brand.name} is a space for architecture, interiors and wider design by ${designer}. This portfolio is being shaped around the work, the thinking behind it, and the details that make a difference.`,
   note: "",
 };
 export const approach = [

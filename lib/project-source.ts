@@ -59,7 +59,7 @@ function media(name: string, alt: string, width = 1440, height = 1080): Media {
       aspectRatio: render.width / render.height,
       alt: render.alt,
       caption: `${demoCaption} · AI-generated concept`,
-      credit: `Original AI-generated architectural mood image created for this demonstration. Fictional design; not a ${brand.name} commission or Darlington’s work.`,
+      credit: `Original AI-generated architectural mood image created for this demonstration. Fictional design; not a ${brand.name} commission or ${brand.designer}’s work.`,
     };
   return {
     src: `/media/${name === "drawing" ? "drawing.svg" : name + ".webp"}`,
@@ -153,7 +153,7 @@ export const sourceProjects: Project[] = slots.map(({ art, alt, ...slot }, i) =>
   approved: true,
   placeholder: true,
   introduction:
-    "A demonstration slot for a future project story. The demonstration image explores a visual theme; it is not Darlington’s work or a completed commission.",
+    `A demonstration slot for a future project story. The demonstration image explores a visual theme; it is not ${brand.designer}’s work or a completed commission.`,
   overview:
     "Replace this text with a concise, approved account of the project: its context, brief and the ideas that shaped it.",
   challenge:
