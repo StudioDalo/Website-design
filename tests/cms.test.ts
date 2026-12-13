@@ -110,7 +110,10 @@ test("older website settings retain the four credited projects and a published s
   const { experience } = settingsFromCms({ experience: [entry] });
   assert.equal(experience.length, 1);
   assert.equal(experience[0].projectCredit, entry.projectCredit);
-  assert.equal(experience[0].image?.src, media.src);
+  assert.equal(experience[0].images[0].src, media.src);
+  const other = { ...media, src: media.src.replace("/stone-", "/aerial-"), alt: "Aerial view" };
+  assert.deepEqual(settingsFromCms({ experience: [{ ...entry, images: [other, media] }] })
+    .experience[0].images.map((image) => image.alt), [other.alt, media.alt]);
   assert.deepEqual(settingsFromCms({ experience: [] }).experience, []);
   assert.equal(settingsFromCms({ profile: { note: "Edited biography note" } }).profile.note, "Edited biography note");
 });

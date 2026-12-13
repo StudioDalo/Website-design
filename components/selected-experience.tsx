@@ -29,11 +29,23 @@ export function SelectedExperience({
             )}
             <p className="experience-sector">{entry.sector} <span aria-hidden="true">/</span> {entry.location}</p>
             <p>{entry.contribution}</p>
-            {entry.image && (
-              <figure>
-                <Media media={entry.image} signature={false} sizes="(max-width: 739px) 94vw, 46vw" />
-                <figcaption>{entry.image.credit}</figcaption>
-              </figure>
+            {entry.images.length > 0 && (
+              <div className="experience-media" data-paired={entry.images.length > 1}>
+                {entry.images.map((image, index) => (
+                  <figure key={`${image.src}-${index}`}>
+                    <Media
+                      media={image}
+                      contain={entry.images.length > 1}
+                      signature={false}
+                      sizes={entry.images.length > 1 ? "(max-width: 739px) 94vw, 23vw" : "(max-width: 739px) 94vw, 46vw"}
+                    />
+                    <figcaption>
+                      {image.caption && <strong>{image.caption}</strong>}
+                      {image.credit}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
             )}
           </article>
         ))}

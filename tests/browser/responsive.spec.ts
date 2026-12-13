@@ -69,6 +69,18 @@ test("the experience cards lead with their practice credit and separate on phone
   await expect(cards.first().getByRole("heading", { level: 4 })).toHaveText(
     "Admiralty Arch, Waldorf Astoria",
   );
+  const mandarin = cards.filter({ hasText: "Mandarin Oriental Mayfair" });
+  await expect(mandarin.locator("figcaption strong")).toHaveText([
+    "Street view from Hanover Square",
+    "Aerial view of the hotel and residences",
+  ]);
+  const photos = mandarin.locator("figure img");
+  await expect(photos).toHaveCount(2);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
 
   for (const [width, height, columns] of [
     [320, 568, 1], [390, 844, 1], [667, 375, 1], [768, 1024, 2], [1440, 900, 2],
@@ -96,6 +108,10 @@ test("the experience cards lead with their practice credit and separate on phone
       textAboveImages: true,
       fits: true,
     });
+    const photoColumns = await mandarin.locator(".experience-media").evaluate(
+      (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+    );
+    expect(photoColumns).toBe(columns);
   }
 });
 
