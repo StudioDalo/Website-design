@@ -69,17 +69,22 @@ test("the experience cards lead with their practice credit and separate on phone
   await expect(cards.first().getByRole("heading", { level: 4 })).toHaveText(
     "Admiralty Arch, Waldorf Astoria",
   );
-  const mandarin = cards.filter({ hasText: "Mandarin Oriental Mayfair" });
-  await expect(mandarin.locator("figcaption strong")).toHaveText([
-    "Street view from Hanover Square",
-    "Aerial view of the hotel and residences",
-  ]);
-  const photos = mandarin.locator("figure img");
-  await expect(photos).toHaveCount(2);
-  for (const photo of await photos.all()) {
-    await photo.scrollIntoViewIfNeeded();
-    await expect.poll(() => photo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(0);
+  const captions = [
+    ["Architectural section through Admiralty Arch"],
+    ["Dormer design development"],
+    ["Façade elevation, plans and axonometric studies"],
+    ["Street view from Hanover Square", "Aerial view of the hotel and residences"],
+  ];
+  for (const [index, card] of (await cards.all()).entries()) {
+    await expect(card.locator("figcaption strong")).toHaveText(captions[index]);
+    const images = card.locator("figure img");
+    await expect(images).toHaveCount(2);
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((node) => (node as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0);
+      await expect(image).toHaveCSS("object-fit", "contain");
+    }
   }
 
   for (const [width, height, columns] of [
@@ -91,6 +96,9 @@ test("the experience cards lead with their practice credit and separate on phone
       const articles = Array.from(grid.querySelectorAll("article"));
       return {
         columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        imageColumns: articles.map((article) =>
+          getComputedStyle(article.querySelector(".experience-media")!).gridTemplateColumns.split(" ").length,
+        ),
         borders: articles.map((article) => getComputedStyle(article).borderBlockStartWidth),
         textAboveImages: articles.every((article) => {
           const heading = article.querySelector("h3")!;
@@ -104,14 +112,11 @@ test("the experience cards lead with their practice credit and separate on phone
     });
     expect(layout).toEqual({
       columns,
+      imageColumns: [columns, columns, columns, columns],
       borders: columns === 1 ? ["0px", "1px", "1px", "1px"] : ["0px", "0px", "0px", "0px"],
       textAboveImages: true,
       fits: true,
     });
-    const photoColumns = await mandarin.locator(".experience-media").evaluate(
-      (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
-    );
-    expect(photoColumns).toBe(columns);
   }
 });
 
