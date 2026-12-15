@@ -35,7 +35,7 @@ test("published CMS project, homepage text and typography reach the rendered sit
   await expect(page.locator(".portfolio-figure dd .sr-only").first()).toHaveText("24+");
   await expect(page.locator("#services")).toContainText("An existing published service.");
   await expect(page.locator("#services").getByRole("heading", { name: "Renovation Design" })).toHaveCount(1);
-  await expect(page.getByRole("combobox", { name: /Service/ }).locator("option")).toHaveText(["Select a service", "Architecture", "Renovation Design"]);
+  await expect(page.getByRole("combobox", { name: /Service/ }).locator("option")).toHaveText(["Select a service", "Architecture", "Technical Design", "Renovation Design"]);
   const footer = page.locator("footer");
   await expect(footer.getByRole("link", { name: "Project", exact: true })).toHaveAttribute("href", "/work/");
   await expect(footer.getByRole("link", { name: /^LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/company/example-studio/");
