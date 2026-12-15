@@ -16,11 +16,32 @@ const studioCredits = new Set([
   `${designer} for studio dalo`,
 ]);
 
-export function shouldSignImage(media: Media): boolean {
-  if (media.type === "video") return false;
-  const credit = media.credit.toLowerCase()
+function normaliseCredit(credit: string) {
+  return credit.toLowerCase()
     .replace(/[’‘']/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-  return media.studioSignature ?? studioCredits.has(credit);
+}
+
+function isStudioCredit(credit: string) {
+  const value = normaliseCredit(credit);
+  return studioCredits.has(value) || /^(?:visualisation|film) supplied by studio dalo$/.test(value);
+}
+
+export function shouldSignImage(media: Media): boolean {
+  if (media.type === "video") return false;
+  return media.studioSignature ?? isStudioCredit(media.credit);
+}
+
+export function projectImageCaption(media: Media) {
+  const caption = media.caption.trim();
+  if (isStudioCredit(caption) || normaliseCredit(caption) === "rendered imagery by studio dalo") return "";
+  if (isStudioCredit(media.credit)) {
+    return caption.replace(/(?:\s+[·—–-]\s*|\s+by\s+)Studio Da[’']lo(?:\s+by Darlington(?:\s+(?:Ugochukwu|Ugo))?\s+Orji)?\s*$/i, "").trim();
+  }
+  return caption;
+}
+
+export function projectImageCredit(media: Media) {
+  return isStudioCredit(media.credit) ? "" : media.credit.trim();
 }

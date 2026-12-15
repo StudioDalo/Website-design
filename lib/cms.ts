@@ -1,8 +1,10 @@
 import type { Article, Project, Media } from "./types";
 import { defaultSettings, type SiteSettings } from "./site-settings";
 import { instagramProfile, linkedinUrl, socialUrl } from "./social";
-import { brand, renovation } from "./settings";
+import { brand, capabilities, renovation } from "./settings";
 import { isStaticExport } from "./build-mode";
+import { accraSlug, previousAccraSlug } from "./accra-project";
+import { publishedProject } from "./editorial-projects";
 
 type RecordValue = Record<string, unknown>;
 // Unique for this build process: prevent a host's restored fetch cache from
@@ -90,7 +92,8 @@ export function projectsFromCms(values: unknown): Project[] {
     })
     .map((value) => {
       const p = record(value);
-      const slug = requiredText(p.slug, "project URL");
+      const rawSlug = requiredText(p.slug, "project URL");
+      const slug = rawSlug === previousAccraSlug ? accraSlug : rawSlug;
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || seen.has(slug))
         throw new Error("CMS project URLs must be unique lowercase slugs.");
       seen.add(slug);
@@ -137,18 +140,11 @@ export function projectsFromCms(values: unknown): Project[] {
         "challenge",
         "approach",
         "outcome",
-        "role",
-        "contribution",
-        "practice",
       ] as const) {
         if (text(p[key])) project[key] = displayText(p[key]);
       }
       if (typeof p.year === "number" && Number.isInteger(p.year))
         project.year = p.year;
-      if (Array.isArray(p.collaborators))
-        project.collaborators = p.collaborators
-          .filter((s): s is string => typeof s === "string")
-          .map(displayText);
       return project;
     })
     .toSorted((a, b) => a.featuredOrder - b.featuredOrder);
@@ -187,10 +183,23 @@ export function settingsFromCms(
   result.brand.designer = result.brand.designer.trim() === "Darlington"
     ? brand.designer
     : displayText(result.brand.designer);
-  result.brand.description = result.brand.description === "Architecture, interiors and design by Darlington."
+  result.brand.description = /^Architecture, interiors and design by Darlington(?: Ugochukwu Orji)?\.$/.test(result.brand.description)
     ? brand.description
     : displayText(result.brand.description);
   result.profile.body = displayText(result.profile.body);
+  if (result.profile.introduction === "A considered way of seeing. A thoughtful way of making.") result.profile.introduction = defaultSettings.profile.introduction;
+  if (/^Studio Da'lo is a space for architecture, interiors and wider design by .*\. This portfolio is being shaped around the work, the thinking behind it, and the details that make a difference(?: in lifestyle and culture)?\.$/.test(result.profile.body)) {
+    result.profile.body = defaultSettings.profile.body;
+  }
+  if (result.home.collectionTitle === "A collection of" && result.home.collectionEmphasis === "possibilities.") {
+    result.home.collectionTitle = defaultSettings.home.collectionTitle;
+    result.home.collectionEmphasis = "";
+  }
+  if (result.home.collectionDescription === "Move between spaces, objects and ideas. A closer look is always worth taking.") result.home.collectionDescription = defaultSettings.home.collectionDescription;
+  if (result.home.aboutTitle === "Thoughtful spaces." && result.home.aboutEmphasis === "Human stories.") {
+    result.home.aboutTitle = defaultSettings.home.aboutTitle;
+    result.home.aboutEmphasis = "";
+  }
   result.seo.description = displayText(result.seo.description);
   if (
     result.home.heroDescription.trim() ===
@@ -223,30 +232,14 @@ export function settingsFromCms(
   const years = record(s.profile).yearsOfExperience;
   if (typeof years === "number" && Number.isInteger(years) && years > 0)
     result.profile.yearsOfExperience = years;
-  if (Array.isArray(s.experience)) {
-    result.experience = s.experience.slice(0, 4).map((value) => {
-      const entry = record(value);
-      const images = Array.isArray(entry.images) && entry.images.length
-        ? entry.images
-        : entry.image ? [entry.image] : [];
-      return {
-        title: requiredText(entry.title, "experience project title"),
-        sector: requiredText(entry.sector, "experience project sector"),
-        location: requiredText(entry.location, "experience project location"),
-        contribution: displayText(requiredText(entry.contribution, "experience project contribution")),
-        projectCredit: displayText(entry.projectCredit).trim(),
-        images: images.map(stillImageFromCms),
-      };
-    });
-  }
   if (
-    result.experience.length &&
     result.profile.note === "Profile in progress. Confirmed biography and project experience will be added with the first collection of work."
   ) {
     result.profile.note = "";
   }
   if (result.labels.work.trim().toLowerCase() === "work" || !result.labels.work.trim())
     result.labels.work = defaultSettings.labels.work;
+  if (result.labels.discussProject === "Discuss a similar project") result.labels.discussProject = defaultSettings.labels.discussProject;
   if (Array.isArray(s.questions)) {
     result.questions = s.questions.map(entry => ({
       question: text(record(entry).question).trim(),
@@ -263,6 +256,19 @@ export function settingsFromCms(
       }));
       result[key] = mapped;
     }
+  }
+  const legacyServices: Record<string, string> = {
+    Architecture: "Space, form and the relationship between a building and its setting.",
+    Interiors: "Atmosphere, material palettes and the experience of a room.",
+    Design: "Objects, visual studies and ideas beyond the scale of a building.",
+  };
+  result.capabilities = result.capabilities.flatMap((service) => {
+    if (legacyServices[service.title] !== service.body) return [service];
+    if (service.title === "Design") return [];
+    return [capabilities.find(({ title }) => title === service.title) ?? service];
+  });
+  if (!result.capabilities.some(({ title }) => /\btechnical design\b/i.test(title))) {
+    result.capabilities.splice(1, 0, capabilities[1]);
   }
   if (!result.capabilities.some(({ title }) => /\brenovations?\b/i.test(title)))
     result.capabilities = [...result.capabilities, renovation];
@@ -316,9 +322,9 @@ export function settingsFromCms(
 // Explicit projection: no raw drafts, credentials or unrelated document fields reach the site.
 const mediaProjection = `type,alt,caption,credit,studioSignature,"src":select(type == "video" => video.asset->url, image.asset->url),"width":select(type == "video" => width,image.asset->metadata.dimensions.width),"height":select(type == "video" => height,image.asset->metadata.dimensions.height),"poster":poster.asset->url,"focalX":image.hotspot.x,"focalY":image.hotspot.y`;
 export const contentQuery = `{
-"projects":*[_type == "project" && approved == true && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{_id,title,"slug":slug.current,discipline,sector,year,location,status,introduction,overview,challenge,approach,outcome,role,contribution,practice,collaborators,featuredOrder,approved,placeholder,tags,coverLabel,seo{title,description,image{${mediaProjection}}},hero{${mediaProjection}},gallery[]{${mediaProjection}}},
-"articles":*[_type == "article" && !(_id in path("drafts.**")) && !(_id in path("versions.**")) && dateTime(publishedAt) <= dateTime(now())] | order(publishedAt desc, _id asc){title,"slug":slug.current,summary,body,publishedAt,cover{${mediaProjection}}},
-"settings":*[_type == "siteSettings" && _id == "siteSettings"][0]{brand,profile,experience[]{title,sector,location,contribution,projectCredit,image{${mediaProjection}},images[]{${mediaProjection}}},questions[]{question,answer},approach,capabilities,appearance,labels,logos{light{${mediaProjection}},dark{${mediaProjection}},icon{${mediaProjection}}},seo{title,description,image{${mediaProjection}}},hero{mode,images[]{_type,_ref,${mediaProjection}},video{${mediaProjection}}},home{heroEyebrow,heroIntro,heroIntroEmphasis,heroStatement,heroStatementEmphasis,heroDescription,introEyebrow,introTitle,introEmphasis,collectionTitle,collectionEmphasis,collectionDescription,aboutTitle,aboutEmphasis,approachTitle,approachEmphasis,approachDescription,contactTitle,contactEmphasis,contactDescription,interludeTitle,interludeEmphasis,aboutImage{${mediaProjection}},interludeImage{${mediaProjection}}}}
+"projects":*[_type == "project" && approved == true && !(_id in path("drafts.**")) && !(_id in path("versions.**"))]{_id,title,"slug":slug.current,discipline,sector,year,location,status,introduction,overview,challenge,approach,outcome,featuredOrder,approved,placeholder,tags,coverLabel,seo{title,description,image{${mediaProjection}}},hero{${mediaProjection}},gallery[]{${mediaProjection}}},
+"articles":*[_type == "article" && !(_id in path("drafts.**")) && !(_id in path("versions.**")) && dateTime(publishedAt) <= dateTime(now())] | order(publishedAt desc, _id asc){title,"slug":slug.current,summary,body,publishedAt,cover{${mediaProjection}},images[]{${mediaProjection}}},
+"settings":*[_type == "siteSettings" && _id == "siteSettings"][0]{brand,profile,questions[]{question,answer},approach,capabilities,appearance,labels,logos{light{${mediaProjection}},dark{${mediaProjection}},icon{${mediaProjection}}},seo{title,description,image{${mediaProjection}}},hero{mode,images[]{_type,_ref,${mediaProjection}},video{${mediaProjection}}},home{heroEyebrow,heroIntro,heroIntroEmphasis,heroStatement,heroStatementEmphasis,heroDescription,introEyebrow,introTitle,introEmphasis,collectionTitle,collectionEmphasis,collectionDescription,aboutTitle,aboutEmphasis,approachTitle,approachEmphasis,approachDescription,contactTitle,contactEmphasis,contactDescription,interludeTitle,interludeEmphasis,aboutImage{${mediaProjection}},interludeImage{${mediaProjection}}}}
 }`;
 
 function articlesFromCms(values: unknown): Article[] {
@@ -339,6 +345,7 @@ function articlesFromCms(values: unknown): Article[] {
       slug, title, summary, publishedAt,
       paragraphs: body.trim().split(/\n\s*\n/),
       cover: item.cover ? stillImageFromCms(item.cover) : undefined,
+      images: Array.isArray(item.images) ? item.images.map(stillImageFromCms) : undefined,
     });
   }
   return [...articles.values()];
@@ -382,7 +389,7 @@ export async function fetchCmsContent(
     );
   const json: unknown = await response.json();
   const result = record(record(json).result);
-  const projects = projectsFromCms(result.projects);
+  const projects = projectsFromCms(result.projects).flatMap((project) => publishedProject(project) ?? []);
   return {
     projects,
     settings: settingsFromCms(result.settings, projects),

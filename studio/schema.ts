@@ -43,6 +43,12 @@ export const article = defineType({
     }),
     defineField({ name: "cover", title: "Cover image", type: "mediaItem", validation: (rule) => rule.custom(stillImageValidation) }),
     defineField({
+      name: "images",
+      title: "Article images and drawings",
+      type: "array",
+      of: [defineField({ name: "articleImage", type: "mediaItem", validation: (rule) => rule.custom(stillImageValidation) })],
+    }),
+    defineField({
       name: "publishedAt",
       title: "Publication date",
       type: "datetime",
@@ -609,10 +615,11 @@ export const siteSettings = defineType({
     ),
     defineField({
       name: "experience",
-      title: "Selected experience",
+      title: "Archived experience entries",
       type: "array",
       group: "about",
-      description: "Add up to four credited projects. A published list replaces the built-in selection. Use images cleared for public use.",
+      description: "Saved entries from the former About section. Publish new career stories as Journal articles.",
+      readOnly: true,
       validation: (rule) => rule.max(4),
       of: [defineField({
         name: "experienceEntry",

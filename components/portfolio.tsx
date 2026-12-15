@@ -138,7 +138,7 @@ export function Portfolio({
                 />
                 {published.length > 0 && (
                   <>
-                    <PortfolioFigure count={published.length} label="Projects in the portfolio" />
+                  <PortfolioFigure count={published.length} label="Selected projects" />
                     <PortfolioFigure count={disciplines(published).length} label="Design disciplines" />
                   </>
                 )}
@@ -154,10 +154,9 @@ export function Portfolio({
       >
         <div className="section-heading" data-arrival>
           <div>
-            <span className="eyebrow section-index">01 / The collection</span>
             <WorkHeading id="work-title">
               <RevealText
-                text={home.collectionTitle + " " + home.collectionEmphasis}
+                text={[home.collectionTitle, home.collectionEmphasis].filter(Boolean).join(" ")}
               />
               <sup>({projects.length.toString().padStart(2, "0")})</sup>
             </WorkHeading>
@@ -292,13 +291,7 @@ export function Portfolio({
                     <span className="card-open" aria-hidden="true">
                       <Icon />
                     </span>
-                    <span className="card-demo">
-                      {p.hero.credit.includes("AI-generated")
-                        ? "AI-generated study"
-                        : p.placeholder
-                          ? "Demonstration study"
-                          : p.hero.credit}
-                    </span>
+                    {p.placeholder && <span className="card-demo">{p.hero.credit.includes("AI-generated") ? "AI-generated study" : "Demonstration study"}</span>}
                   </div>
                   <div className="card-caption">
                     <h3>

@@ -74,7 +74,7 @@ test("a keyboard-activated card opens a full project page with zoom and enquiry"
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(drawing).toBeFocused();
-  await page.getByRole("link", { name: "Discuss a similar project" }).click();
+  await page.getByRole("link", { name: "Discuss your project" }).click();
   await expect(page.locator(".project-reference")).toContainText("Material dialogue — Placeholder 04");
   await expect(page.locator("#contact-title")).toBeInViewport();
 });
@@ -89,12 +89,12 @@ test("direct project, refresh, metadata, previous/next, unpublished and unknown 
   await expect(page).toHaveTitle("Quiet room — Placeholder 02 — Studio Da'lo");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.reload();
-  await expect(page.getByText("Role & attribution")).toBeVisible();
+  await expect(page.getByText("Role & attribution")).toHaveCount(0);
   await page.getByRole("link", { name: /Next project/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     "Colonnade — Placeholder 03",
   );
-  await page.getByRole("link", { name: "Discuss a similar project" }).click();
+  await page.getByRole("link", { name: "Discuss your project" }).click();
   await expect(page.locator(".project-reference")).toContainText(
     "Colonnade — Placeholder 03",
   );

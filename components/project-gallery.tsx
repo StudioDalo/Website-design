@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Media as MediaType } from "@/lib/types";
 import { sizedImageUrl } from "@/lib/media-url";
+import { projectImageCaption, projectImageCredit } from "@/lib/image-signature";
 import { Dialog } from "./dialog";
 import { Media } from "./media";
 import { Icon } from "./icons";
@@ -87,8 +88,8 @@ export function ProjectGallery({
     }
   }, [index]);
 
-  const caption = current.caption.trim();
-  const credit = current.credit.trim();
+  const caption = projectImageCaption(current);
+  const credit = projectImageCredit(current);
   return (
     <Dialog
       onClose={onClose}

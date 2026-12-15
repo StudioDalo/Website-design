@@ -58,66 +58,27 @@ test("portrait tablets use the available width for photos and enquiry fields", a
   expect(await columns(".story-gallery")).toBe(1);
 });
 
-test("the experience cards lead with their practice credit and separate on phones", async ({ page }) => {
+test("the founder bio and credited journal drawings fit mobile, tablet and desktop", async ({ page }) => {
   await page.goto("/about");
-  const experience = page.getByRole("region", { name: "Selected experience" });
-  const cards = experience.getByRole("article");
-  await expect(cards).toHaveCount(4);
-  await expect(cards.first().getByRole("heading", { level: 3 })).toHaveText(
-    "Senior Technical Designer · ReardonSmith Architects",
-  );
-  await expect(cards.first().getByRole("heading", { level: 4 })).toHaveText(
-    "Admiralty Arch, Waldorf Astoria",
-  );
-  const captions = [
-    ["Architectural section through Admiralty Arch"],
-    ["Dormer design development"],
-    ["Façade elevation, plans and axonometric studies"],
-    ["Street view from Hanover Square", "Aerial view of the hotel and residences"],
-  ];
-  for (const [index, card] of (await cards.all()).entries()) {
-    await expect(card.locator("figcaption strong")).toHaveText(captions[index]);
-    const images = card.locator("figure img");
-    await expect(images).toHaveCount(2);
-    for (const image of await images.all()) {
-      await image.scrollIntoViewIfNeeded();
-      await expect.poll(() => image.evaluate((node) => (node as HTMLImageElement).naturalWidth))
-        .toBeGreaterThan(0);
-      await expect(image).toHaveCSS("object-fit", "contain");
-    }
-  }
-
-  for (const [width, height, columns] of [
-    [320, 568, 1], [390, 844, 1], [667, 375, 1], [768, 1024, 2], [1440, 900, 2],
-  ]) {
+  await expect(page.getByText("Darlington Ugochukwu Orji", { exact: false })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Selected experience" })).toHaveCount(0);
+  await expect(page.getByText("ReardonSmith Architects", { exact: false })).toHaveCount(0);
+  await page.getByRole("link", { name: "Read the journal" }).click();
+  await expect(page.getByRole("heading", { name: "Why I started Studio Da’lo" })).toBeVisible();
+  await page.getByRole("link", { name: /What an entrance has to do/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What an entrance has to do");
+  await expect(page.locator("figcaption").filter({ hasText: "ReardonSmith Architects" })).toHaveCount(2);
+  await expect(page.locator("article .image-signature")).toHaveCount(0);
+  for (const [width, height] of [[320, 568], [390, 844], [667, 375], [768, 1024], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    const layout = await experience.evaluate((section) => {
-      const grid = section.querySelector(".experience-grid")!;
-      const articles = Array.from(grid.querySelectorAll("article"));
-      return {
-        columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
-        imageColumns: articles.map((article) =>
-          getComputedStyle(article.querySelector(".experience-media")!).gridTemplateColumns.split(" ").length,
-        ),
-        borders: articles.map((article) => getComputedStyle(article).borderBlockStartWidth),
-        textAboveImages: articles.every((article) => {
-          const heading = article.querySelector("h3")!;
-          const text = article.querySelector("p:last-of-type")!;
-          const figure = article.querySelector("figure")!;
-          return article.firstElementChild === heading &&
-            text.getBoundingClientRect().bottom <= figure.getBoundingClientRect().top;
-        }),
-        fits: document.documentElement.scrollWidth <= innerWidth,
-      };
-    });
-    expect(layout).toEqual({
-      columns,
-      imageColumns: [columns, columns, columns, columns],
-      borders: columns === 1 ? ["0px", "1px", "1px", "1px"] : ["0px", "0px", "0px", "0px"],
-      textAboveImages: true,
-      fits: true,
-    });
+    const drawing = page.getByRole("img", { name: /section through.*Admiralty Arch/ });
+    await drawing.scrollIntoViewIfNeeded();
+    await expect.poll(() => drawing.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect(drawing).toHaveCSS("object-fit", "contain");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+  await page.locator("main").getByRole("link", { name: "Discuss your project" }).click();
+  await expect(page.getByRole("form", { name: "Prepare a project enquiry" })).toBeVisible();
 });
 
 test("public information pages and question disclosure fit the viewport", async ({

@@ -7,7 +7,7 @@ export const brand = {
   wordmark: "Da'lo",
   designer,
   title: "Architectural Designer",
-  description: `Architecture, interiors and design by ${designer}.`,
+  description: "Architecture and technical design for hospitality, refurbishment, and private residences.",
   // Add genuine, approved destinations only. Empty values render no links.
   email: "",
   instagram: "https://www.instagram.com/studiodalo_london/",
@@ -17,8 +17,8 @@ export const brand = {
 };
 export const profile = {
   yearsOfExperience: 20,
-  introduction: "A considered way of seeing. A thoughtful way of making.",
-  body: `${brand.name} is a space for architecture, interiors and wider design by ${designer}. This portfolio is being shaped around the work, the thinking behind it, and the details that make a difference.`,
+  introduction: "Studio Da’lo is an independent design studio specialising in architecture and technical design for hospitality, refurbishment and private residences. We help clients define what a space needs to do and work through the decisions that shape how it will be built and used, from the way people move through it to the materials and details they encounter every day.",
+  body: `I’m ${designer}, an architectural designer with more than 20 years of experience. Much of my work has involved making a clear design intention work within the constraints of an existing building, a complex brief or a demanding technical detail. I founded Studio Da’lo to bring that practical judgment into the design conversation from the start.`,
   note: "",
 };
 export const approach = [
@@ -40,21 +40,21 @@ export const approach = [
 ];
 export const renovation = {
   title: "Renovation Design",
-  body: "Rework existing spaces through thoughtful layouts, materials and details that make them better to use every day.",
+  body: "Rework existing buildings around better layouts, clearer access and the character worth keeping.",
 };
 
 export const capabilities = [
   {
     title: "Architecture",
-    body: "Space, form and the relationship between a building and its setting.",
+    body: "Develop the brief, test layouts and establish how a building should sit on its site, work for its users and respond to its setting.",
+  },
+  {
+    title: "Technical Design",
+    body: "Resolve the decisions that make a scheme buildable, from floor levels and access to façade details and the junctions between materials.",
   },
   {
     title: "Interiors",
-    body: "Atmosphere, material palettes and the experience of a room.",
-  },
-  {
-    title: "Design",
-    body: "Objects, visual studies and ideas beyond the scale of a building.",
+    body: "Shape how rooms are used and experienced through circulation, light, materials and finishes.",
   },
   renovation,
 ];

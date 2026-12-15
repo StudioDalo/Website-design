@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { isStaticExport } from "./lib/build-mode";
+import { accraSlug, previousAccraSlug } from "./lib/accra-project";
 const staticExport = isStaticExport();
 const config: NextConfig = {
   poweredByHeader: false,
@@ -21,6 +22,9 @@ const config: NextConfig = {
         },
       }
     : {
+        async redirects() {
+          return [{ source: `/work/${previousAccraSlug}`, destination: `/work/${accraSlug}`, permanent: true }];
+        },
         async rewrites() {
           return {
             fallback: [

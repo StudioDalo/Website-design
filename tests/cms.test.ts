@@ -97,25 +97,52 @@ test("the automatic hero keeps the first, second and sixth available project cov
   assert.deepEqual(automaticHeroProjects([]), []);
 });
 
-test("older website settings retain the four credited projects and a published selection can replace them", () => {
-  assert.equal(settingsFromCms({}).experience.length, 4);
-  const entry = {
-    title: "A project from Sanity",
-    sector: "Residential",
-    location: "London",
-    contribution: "Developed the entrance and external detailing.",
-    projectCredit: "Technical Designer · Example Practice",
-    image: media,
-  };
-  const { experience } = settingsFromCms({ experience: [entry] });
-  assert.equal(experience.length, 1);
-  assert.equal(experience[0].projectCredit, entry.projectCredit);
-  assert.equal(experience[0].images[0].src, media.src);
-  const other = { ...media, src: media.src.replace("/stone-", "/aerial-"), alt: "Aerial view" };
-  assert.deepEqual(settingsFromCms({ experience: [{ ...entry, images: [other, media] }] })
-    .experience[0].images.map((image) => image.alt), [other.alt, media.alt]);
-  assert.deepEqual(settingsFromCms({ experience: [] }).experience, []);
-  assert.equal(settingsFromCms({ profile: { note: "Edited biography note" } }).profile.note, "Edited biography note");
+test("archived experience does not reach the public settings and a custom biography remains editable", () => {
+  assert.ok(!contentQuery.includes("experience[]"));
+  const settings = settingsFromCms({
+    experience: [{ title: "Archived project" }],
+    profile: { body: "Edited biography", note: "Edited biography note" },
+  });
+  assert.ok(!("experience" in settings));
+  assert.equal(settings.profile.body, "Edited biography");
+  assert.equal(settings.profile.note, "Edited biography note");
+});
+
+test("the old service list gains technical design without discarding edited services", () => {
+  const settings = settingsFromCms({ capabilities: [
+    { title: "Architecture", body: "A custom service description." },
+    { title: "Interiors", body: "Atmosphere, material palettes and the experience of a room." },
+    { title: "Design", body: "Objects, visual studies and ideas beyond the scale of a building." },
+  ] });
+  assert.deepEqual(settings.capabilities.map(({ title }) => title), ["Architecture", "Technical Design", "Interiors", "Renovation Design"]);
+  assert.equal(settings.capabilities[0].body, "A custom service description.");
+});
+
+test("public CMS projects map the old Accra URL and keep real imagery out of the demonstration filter", async () => {
+  const inheritedCredit = "Original SVG illustration created for this demonstration. No built project is depicted.";
+  const result = await fetchCmsContent(
+    { SANITY_PROJECT_ID: "example", SANITY_DATASET: "production" },
+    async () => Response.json({ result: { projects: [{
+      ...project,
+      slug: "tower-accra",
+      title: "K-San Tower, Accra",
+      status: "For approval",
+      introduction: "A commercial building project. The images explore the K-San tower visual representation; these are Darlington’s work, a completed commission.",
+      hero: { ...media, alt: "9th and 10th floor of K-San Tower" },
+      gallery: [
+        { ...media, src: "https://cdn.sanity.io/images/example/production/a0d79396dcb2d219cd128152f4b029dc03ae238b-689x1493.jpg", credit: inheritedCredit },
+        { ...media, src: "https://cdn.sanity.io/images/example/production/seed-1600x1000.webp", credit: inheritedCredit },
+      ],
+    }] } }),
+  );
+  const accra = result?.projects[0];
+  assert.equal(accra?.title, "Commercial Tower, Accra, Ghana");
+  assert.equal(accra?.slug, "commercial-tower-accra");
+  assert.equal(accra?.sector, "Commercial");
+  assert.equal(accra?.status, "Design study");
+  assert.equal(accra?.gallery.length, 2);
+  assert.equal(accra?.gallery[1].type, "drawing");
+  assert.doesNotMatch(JSON.stringify(accra), /K-San|demonstration|completed commission/i);
 });
 
 test("published hero references follow project covers in editor order alongside uploaded stills", async () => {

@@ -5,6 +5,7 @@ import { useSite } from "./site-provider";
 import { Media } from "./media";
 import { Icon } from "./icons";
 import { automaticHeroProjects } from "@/lib/hero-projects";
+import { projectImageCaption } from "@/lib/image-signature";
 import { useQuietMotion } from "./motion-preference";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -251,7 +252,7 @@ export function CinematicHero({ projects }: { projects: Project[] }) {
         </div>
         <div className="cinema-statement">
           <span className="eyebrow">
-            An independent perspective / {brand.designer}
+            An independent design studio
           </span>
           <h2>
             {home.heroStatement}
@@ -277,7 +278,7 @@ export function CinematicHero({ projects }: { projects: Project[] }) {
           <span className="cinema-disclosure">
             {activeMedia.credit.includes("AI-generated")
               ? "AI-generated demonstration imagery · Not a completed project"
-              : activeMedia.caption || activeMedia.credit}
+              : projectImageCaption(activeMedia) || activeMedia.alt}
           </span>
           <div className="reel-controls">
             <span>

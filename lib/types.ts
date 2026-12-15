@@ -46,4 +46,5 @@ export type Article = {
   paragraphs: string[];
   publishedAt: string;
   cover?: Media;
+  images?: Media[];
 };

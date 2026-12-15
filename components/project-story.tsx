@@ -4,6 +4,7 @@ import { useSite } from "./site-provider";
 import { useState } from "react";
 import type { Media as MediaAsset, Project } from "@/lib/types";
 import { projectGallery } from "@/lib/gallery";
+import { projectImageCaption, projectImageCredit } from "@/lib/image-signature";
 import { Media } from "./media";
 import { Icon } from "./icons";
 import { ProjectGallery } from "./project-gallery";
@@ -116,7 +117,7 @@ export function ProjectStory({
               {project.coverLabel || "Explore image"}
             </span>
           </button>
-          <figcaption>{project.hero.caption}</figcaption>
+          {projectImageCaption(project.hero) && <figcaption>{projectImageCaption(project.hero)}</figcaption>}
         </figure>
       </div>
       <dl className="story-facts">
@@ -138,18 +139,6 @@ export function ProjectStory({
           <div>
             <dt>Location</dt>
             <dd>{project.location}</dd>
-          </div>
-        )}
-        {(project.role || project.placeholder) && (
-          <div>
-            <dt>Role</dt>
-            <dd>{project.role || "Add confirmed role"}</dd>
-          </div>
-        )}
-        {(project.practice || project.placeholder) && (
-          <div>
-            <dt>Practice</dt>
-            <dd>{project.practice || "Add confirmed context"}</dd>
           </div>
         )}
       </dl>
@@ -187,50 +176,6 @@ export function ProjectStory({
       {project.outcome && (
         <StorySection title="Project outcome" body={project.outcome} />
       )}
-      <div className="story-content">
-        <aside className="project-credits">
-          <span className="eyebrow">Role & attribution</span>
-          <dl>
-            {(project.role || project.placeholder) && (
-              <>
-                <dt>Role</dt>
-                <dd>{project.role || "Add confirmed role"}</dd>
-              </>
-            )}
-            {(project.practice || project.placeholder) && (
-              <>
-                <dt>Undertaken while at</dt>
-                <dd>
-                  {project.practice || "Add practice / independent context"}
-                </dd>
-              </>
-            )}
-            {(project.contribution || project.placeholder) && (
-              <>
-                <dt>Contribution</dt>
-                <dd>
-                  {project.contribution ||
-                    "Add confirmed scope of contribution"}
-                </dd>
-              </>
-            )}
-            {project.collaborators?.length ? (
-              <>
-                <dt>Collaborators</dt>
-                <dd>{project.collaborators.join(", ")}</dd>
-              </>
-            ) : null}
-            <dt>Images</dt>
-            <dd>{project.hero.credit}</dd>
-          </dl>
-          {project.placeholder && (
-            <p className="credits-note">
-              Template for completion. No project authorship, employment or
-              commission is claimed.
-            </p>
-          )}
-        </aside>
-      </div>
       <div className="story-conversation">
         <span className="eyebrow">A starting point for a conversation</span>
         <h2>Something in mind?</h2>
@@ -282,6 +227,8 @@ function StoryFigure({
   onEnlarge: () => void;
 }) {
   const drawing = asset.type === "drawing";
+  const caption = projectImageCaption(asset);
+  const credit = projectImageCredit(asset);
   return (
     <figure
       className={
@@ -308,10 +255,10 @@ function StoryFigure({
           </span>
         </button>
       )}
-      {(asset.caption || asset.credit) && (
+      {(caption || credit) && (
         <figcaption>
-          {asset.caption}
-          {asset.credit && <span>{asset.credit}</span>}
+          {caption}
+          {credit && credit !== caption && <span>{credit}</span>}
         </figcaption>
       )}
     </figure>

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { enquiryEmailHref } from "@/lib/contact";
+import { accraSlug, previousAccraSlug } from "@/lib/accra-project";
 import type { Project } from "@/lib/types";
 import { useSite } from "./site-provider";
 import { instagramProfile } from "@/lib/social";
@@ -17,7 +18,8 @@ export function Contact({
   projects: Project[];
 }) {
   const { brand, home, labels, capabilities } = useSite();
-  const project = projects.find((p) => p.slug === reference);
+  const slug = reference === previousAccraSlug ? accraSlug : reference;
+  const project = projects.find((p) => p.slug === slug);
   const instagram = instagramProfile(brand.instagram);
   const subject = project
     ? `Project enquiry — ${project.title}`

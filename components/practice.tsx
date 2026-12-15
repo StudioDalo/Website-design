@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { useQuietMotion } from "./motion-preference";
 import { useSite } from "./site-provider";
 import { Media } from "./media";
 import { RevealText } from "./editorial-motion";
 import type { Project } from "@/lib/types";
-export function Practice({ projects, children }: { projects: Project[]; children?: ReactNode }) {
-  const { home, brand, profile, approach, capabilities } = useSite();
+export function Practice({ projects, showFounder = false }: { projects: Project[]; showFounder?: boolean }) {
+  const { home, profile, approach, capabilities } = useSite();
 
   const process = useRef<HTMLDivElement>(null);
   const quiet = useQuietMotion();
@@ -54,7 +55,7 @@ export function Practice({ projects, children }: { projects: Project[]; children
     home.aboutImage ?? published[1]?.hero ?? published[0]?.hero;
   return (
     <>
-      {interlude && (
+      {interlude && !showFounder && (
         <section
           className="material-interlude"
           data-nav-tone="dark"
@@ -72,11 +73,6 @@ export function Practice({ projects, children }: { projects: Project[]; children
               <br />
               <em>{home.interludeEmphasis}</em>
             </p>
-            <span>
-              {interlude.credit.includes("AI-generated")
-                ? "AI-generated demonstration imagery"
-                : interlude.credit}
-            </span>
           </div>
         </section>
       )}
@@ -89,31 +85,23 @@ export function Practice({ projects, children }: { projects: Project[]; children
           {aboutImage && <Media media={aboutImage} />}
           <div className="about-art-caption">
             <span>Form, material, possibility.</span>
-            <span>
-              {aboutImage?.credit.includes("AI-generated")
-                ? "AI-generated demonstration image"
-                : aboutImage?.credit}
-            </span>
           </div>
         </div>
         <div className="about-copy" data-arrival>
           <span className="eyebrow section-index">02 / A point of view</span>
           <h2 id="about-title">
-            <RevealText text={home.aboutTitle + " " + home.aboutEmphasis} />
+            <RevealText text={[home.aboutTitle, home.aboutEmphasis].filter(Boolean).join(" ")} />
           </h2>
           <p className="about-lead">{profile.introduction}</p>
-          <p>{profile.body}</p>
-          <div className="designer-line">
-            <span className="designer-monogram">D.</span>
-            <div>
-              <strong>{brand.designer}</strong>
-              <span>{brand.title}</span>
-            </div>
-          </div>
-          {profile.note && <p className="profile-note">{profile.note}</p>}
+          {showFounder ? (
+            <>
+              <p>{profile.body}</p>
+              {profile.note && <p className="profile-note">{profile.note}</p>}
+              <Link href="/journal/" className="text-button">Read the journal</Link>
+            </>
+          ) : <Link href="/about/" className="text-button">Meet the studio</Link>}
         </div>
       </section>
-      {children}
       <section
         id="approach"
         data-nav-tone="dark"

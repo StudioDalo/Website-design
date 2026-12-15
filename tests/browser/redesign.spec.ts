@@ -161,8 +161,6 @@ test("without JavaScript the static wordmark, project links and direct contact r
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     "Courtyard — Placeholder 01",
   );
-  await expect(page.locator(".project-credits")).toContainText(
-    "Role & attribution",
-  );
+  await expect(page.locator(".project-credits")).toHaveCount(0);
   await context.close();
 });

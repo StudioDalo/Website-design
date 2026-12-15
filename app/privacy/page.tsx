@@ -17,7 +17,7 @@ export default async function Privacy() {
         <h1>Privacy & storage</h1>
         <p>This explains the website’s use of information and browser storage.</p>
       </header>
-      <h2>Browsing the portfolio</h2>
+      <h2>Browsing the website</h2>
       <p>
         The website does not include advertising pixels or visitor analytics. It
         remembers your Wall or Index view in your browser’s local storage under
@@ -36,16 +36,16 @@ export default async function Privacy() {
       </p>
       <h2>Hosting and project media</h2>
       <p>
-        Vercel hosts the portfolio, and Sanity supplies published project content
+        Vercel hosts the website, and Sanity supplies published project content
         and images. Requests to these services include technical information
         such as your IP address and browser information. Their operational
         logging and retention are governed by their service policies. Uploaded
-        portfolio media is public.
+        website media is public.
       </p>
       <h2>Editor sign-in</h2>
       <p>
         The /admin/ editor uses Sanity authentication for authorised members.
-        Its sign-in and session storage are separate from the public portfolio.
+        Its sign-in and session storage are separate from the public website.
         Visitors do not need to sign in to browse projects.
       </p>
       <h2>Questions and changes</h2>
