@@ -70,7 +70,16 @@ globalThis.fetch = async (input, init) => {
             linkedin: "https://www.linkedin.com/company/example-studio/",
             socialLinks: [{ label: "Behance", url: "https://www.behance.net/example-studio" }],
           },
-          profile: { yearsOfExperience: 24 },
+          profile: {
+            yearsOfExperience: 24,
+            portrait: {
+              src: "https://cdn.sanity.io/images/example/production/portrait-800x1000.webp",
+              width: 800,
+              height: 1000,
+              focalX: 0.45,
+              focalY: 0.32,
+            },
+          },
           capabilities: [{ title: "Architecture", body: "An existing published service." }],
           logos: { light: image, dark: image, icon: image },
           labels: { work: "Work", footerNote: "Edited studio footer" },

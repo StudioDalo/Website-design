@@ -460,6 +460,12 @@ html .site-header .menu-button { display: inline-grid; place-items: center; widt
 .about-section { padding-block: var(--section-space); gap: clamp(1.5rem,4vw,3.5rem); }
 #about-title { font-size: clamp(3rem, 6vw, 6rem); }
 .about-art > .media { aspect-ratio: 4/5 !important; }
+.cinema-utility:not(:has(.cinema-disclosure)) .reel-controls { align-self: flex-end; margin-inline-start: auto; }
+.about-section.founder-bio:not(:has(.founder-portrait)) { grid-template-columns: minmax(0, 1fr); }
+.founder-bio:not(:has(.founder-portrait)) .about-copy { width: min(100%, 48rem); margin-inline: auto; }
+.founder-bio .about-copy p { max-inline-size: 62ch; }
+.founder-portrait { width: min(100%, 32rem); aspect-ratio: 4/5 !important; }
+@media (max-width: 639px) { .founder-portrait { width: min(100%, 20rem); } }
 .approach-section { padding-block: var(--section-space) clamp(2rem,4vw,3.5rem); background: var(--studio-coal); color: white; --line: #ffffff40; --muted: #d4d4d4; }
 .service-list { margin-bottom: clamp(2rem,5vw,4rem); }
 .service-list > h2 { max-width: 10ch; margin-bottom: clamp(1.5rem,3vw,2.5rem); }

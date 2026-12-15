@@ -29,6 +29,7 @@ test("published CMS project, homepage text and typography reach the rendered sit
     page.getByRole("heading", { name: /Content controlled from the dashboard/ }),
   ).toBeVisible();
   await expect(page.locator(".project-card")).toHaveCount(2);
+  await expect(page.locator(".cinema-disclosure")).toHaveCount(0);
   await expect(page.locator(".project-card").nth(0).locator(".image-signature")).toBeVisible();
   await expect(page.locator(".project-card").nth(0).locator(".image-signature")).toHaveCSS("background-image", /\/brand\/logo-light\.svg/);
   await expect(page.locator(".project-card").nth(1).locator(".image-signature")).toHaveCount(0);
@@ -68,6 +69,21 @@ test("published CMS project, homepage text and typography reach the rendered sit
   await expect(
     page.getByRole("heading", { name: /off the plan/i }),
   ).toBeVisible();
+});
+test("the optional founder portrait renders only in the About bio and fits all layouts", async ({ page }) => {
+  await mediaRoutes(page);
+  const portrait = page.getByRole("img", { name: "Portrait of Darlington Ugochukwu Orji" });
+  await page.goto("/");
+  await expect(portrait).toHaveCount(0);
+  await page.goto("/about/");
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await portrait.scrollIntoViewIfNeeded();
+    await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(portrait).toHaveCSS("object-position", "45% 32%");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await expect(page.locator(".founder-portrait .image-signature")).toHaveCount(0);
 });
 test("hero video plays muted, pauses manually and offscreen, then resumes on return", async ({
   page,

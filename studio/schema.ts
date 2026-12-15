@@ -604,6 +604,14 @@ export const siteSettings = defineType({
         prose("body", "Biography"),
         prose("note", "Additional note"),
         defineField({
+          name: "portrait",
+          title: "Founder portrait",
+          type: "image",
+          description: "Displayed beside the biography on the About page. Use the hotspot to keep the face within the crop.",
+          options: { hotspot: true, accept: "image/jpeg,image/png,image/webp" },
+          fields: [string("alt", "Image description", "Optional. The website uses the founder’s name when this is blank.")],
+        }),
+        defineField({
           name: "yearsOfExperience",
           title: "Years of experience",
           type: "number",

@@ -3,7 +3,7 @@ import type { Media } from "./types";
 
 export const defaultSettings = {
   brand,
-  profile,
+  profile: { ...profile, portrait: undefined as Media | undefined },
   questions: undefined as { question: string; answer: string }[] | undefined,
   approach,
   capabilities,

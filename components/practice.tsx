@@ -78,15 +78,18 @@ export function Practice({ projects, showFounder = false }: { projects: Project[
       )}
       <section
         id="about"
-        className="about-section section-anchor"
+        className={`about-section section-anchor${showFounder ? " founder-bio" : ""}`}
         aria-labelledby="about-title"
       >
-        <div className="about-art">
-          {aboutImage && <Media media={aboutImage} />}
-          <div className="about-art-caption">
-            <span>Form, material, possibility.</span>
+        {!showFounder && aboutImage && (
+          <div className="about-art">
+            <Media media={aboutImage} />
+            <div className="about-art-caption"><span>Form, material, possibility.</span></div>
           </div>
-        </div>
+        )}
+        {showFounder && profile.portrait && (
+          <Media media={profile.portrait} className="founder-portrait" signature={false} sizes="(max-width: 639px) 90vw, 32rem" />
+        )}
         <div className="about-copy" data-arrival>
           <span className="eyebrow section-index">02 / A point of view</span>
           <h2 id="about-title">
